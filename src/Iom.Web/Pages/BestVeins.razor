@@ -29,13 +29,13 @@
 {
     <details>
         <summary>Veinmorpher chances</summary>
-        <p>These two chances are absent from game exports. Adjust them for this visit.</p>
+        <p>These two chances are absent from game exports. Adjust them for this browser session. They reset on reload or profile change.</p>
         <div class="fields vein-bombs">
-            <label>Morph all ores to veins · @morph%
-                <input type="range" min="0" max="100" step="0.1" @bind="morph" @bind:event="oninput" @bind:after="Calculate" />
+            <label>Morph all ores to veins · @Store.MorphPercent%
+                <input type="range" min="0" max="100" step="0.1" @bind="Store.MorphPercent" @bind:event="oninput" @bind:after="Calculate" />
             </label>
-            <label>Make all veins golden · @gold%
-                <input type="range" min="0" max="100" step="0.1" @bind="gold" @bind:event="oninput" @bind:after="Calculate" />
+            <label>Make all veins golden · @Store.GoldPercent%
+                <input type="range" min="0" max="100" step="0.1" @bind="Store.GoldPercent" @bind:event="oninput" @bind:after="Calculate" />
             </label>
         </div>
     </details>
@@ -102,7 +102,7 @@ else
     else
     {
         <div class="rates vein-rates">
-            <table>
+            <table aria-label="@(showDrone ? "Floor yields with drone on" : "Floor yields with drone off")">
                 <thead><tr><th>Floors</th><th>Veins/hour</th><th>Efficiency</th><th>Sheet score</th></tr></thead>
                 <tbody>
                     @foreach (var row in ranking.Take(expanded ? ranking.Count : 5))
@@ -111,7 +111,7 @@ else
                         <tr>
                             <th scope="row">@row.Label</th>
                             <td>@Format(row.Rate)</td>
-                            <td><progress value="@efficiency.ToString(CultureInfo.InvariantCulture)" max="1"></progress> @Format(efficiency * 100)%</td>
+                            <td><progress aria-hidden="true" value="@efficiency.ToString(CultureInfo.InvariantCulture)" max="1"></progress> @Format(efficiency * 100)%</td>
                             <td>@(reference > 0 ? Format(row.Rate / reference) : "—")</td>
                         </tr>
                     }
@@ -126,11 +126,14 @@ else
     <p>Equal rates share a row. Efficiency compares each group with the fastest in this setup. Sheet score uses the workbook’s reference yield.</p>
     <details class="note">
         <summary>How the recommendation works</summary>
+        <p>The spawn rate is capped by the number of ore nodes. Research can double it. Golden, rainbow and gleaming effects multiply the resulting income.</p>
         <p>Before portals, the spawn estimate is @Format(result.Spawn) per screen with a @Format(result.Income)× income multiplier. The natural rarity is 1 in @Selected.Rarity.</p>
         <p>Floor @sample.Floor processes @Format(sample.Screens) screens/hour. Its portal chance is @Format(sample.PortalChance * 100)%, and @Format(sample.NodeFraction * 100)% of its portal pool can produce @Selected.Name.</p>
         <p>Only positive rates appear. Floors outside the natural zone need portal drops. Your profile unlocks worlds through @profile.World. Earlier veins exclude World 4 unless you enable it.</p>
     </details>
 }
+
+<Assumptions Veins="true" />
 
 @code {
     private FarmingProfile profile = null!;
@@ -139,8 +142,8 @@ else
     private Vein Selected => GameData.Veins[Store.VeinId - 1];
     private bool showDrone;
     private bool expanded;
-    private double morph;
-    private double gold;
+
+
 
     protected override void OnInitialized()
     {
@@ -160,7 +163,7 @@ else
         try
         {
             result = calculator.Calculate(Store.VeinId, Store.IncludeVeinWorldFour,
-                profile.Imported ? morph / 100 : null, profile.Imported ? gold / 100 : null);
+                Store.MorphChance, Store.GoldChance);
             Compare(result.UseDrone);
         }
         catch (OverflowException)
@@ -174,10 +177,6 @@ else
         if (!profile.Imported) yield break;
         if (profile.Value("current_floor") is >= 103 and <= 106 or >= 129 and <= 132)
             yield return "Your export came from a floor with 0.4× portal chance. Re-export outside floors 103–106 and 129–132 for reliable advice.";
-        if (!profile.Has("vein_researched_array"))
-            yield return "Research data is missing. This estimate assumes the selected vein is researched.";
-        if (!profile.Has("vein_spawn_rate_multi") || !profile.Has("vein_income_multi") || !profile.Has("game_speed_multi"))
-            yield return "Missing speed, spawn or income multipliers default to 1×.";
         if (Store.Data.Active.TryGetValue("version", out var version) && version.TrimStart('v', 'V') != "2.2.64")
             yield return "This export differs from the reference game version v2.2.64.";
         foreach (var (id, name) in new[] { (7, "Void"), (4, "Veinseeker"), (10, "Minotaur") })
@@ -193,6 +192,5 @@ else
         }
     }
 
-    private static string Format(double value) => value.ToString(
-        value >= 1e9 || value is > 0 and < 0.001 ? "0.###E+0" : "#,0.###", CultureInfo.InvariantCulture);
+    private static string Format(double value) => Recommendation.Format(value);
 }

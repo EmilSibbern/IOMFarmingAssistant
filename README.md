@@ -1,7 +1,9 @@
 # IOM Farming Assistant
 
 A browser-only Blazor WebAssembly tool for comparing ore and vein farming floors.
-The current version supports local profiles, game imports, Best Ore and Best Veins.
+Choose an ore and a vein on **Overview** to see the recommended floors, hourly yields and Void Drone advice side by side. The starter profile shows example rates until you import or save stats. Open **Compare ore floors** or **Compare vein floors** to inspect alternative setups. The dashboard always shows the recommendation, even if you inspect the other drone state.
+
+The app shares the selected targets, World 4 switches and imported Veinmorpher adjustments between pages. Reloading resets those temporary choices. Saved profiles stay in this browser. Expand **Missing stats** to see which defaults affect the estimate. On a calculator, open **How the recommendation works** for the contributing rates and multipliers.
 
 ## Best Veins
 
@@ -9,7 +11,7 @@ Open [Best Veins](http://localhost:5080/veins) after starting Compose. Select an
 
 The recommendation compares the best **Drone off** and **Drone on** rates. Select either card to inspect its ranking. Equal rates share a row. **Show all** expands beyond the first five groups. Enable **Include World 4 floors** to consider World 4 for earlier veins.
 
-Set spawn, income, research and Veinmorpher values under **My stats → Veins** for manual profiles. A blank research count assumes the vein is unlocked within your world, while zero blocks all veins. Double spawn applies through the specified research count. For imported profiles, open **Veinmorpher chances** on the calculator to adjust the two values absent from the export. These overrides reset when leaving the page. See [vein reference cases](CALCULATIONS.md#best-veins-verification).
+Set spawn, income, research and Veinmorpher values under **My stats → Veins** for manual profiles. A blank research count assumes the vein is unlocked within your world, while zero blocks all veins. Double spawn applies through the specified research count. For imported profiles, open **Veinmorpher chances** on the calculator to adjust the two values absent from the export. These overrides reset on reload, importing a replacement profile or switching profiles. See [vein reference cases](CALCULATIONS.md#best-veins-verification).
 
 ## Best Ore
 
@@ -43,7 +45,7 @@ No credentials, host .NET runtime, database, migrations or persistent server vol
 Use the .NET 10 SDK (container build uses 10.0.400).
 Run `dotnet build -c Release`, `dotnet test -c Release` and `dotnet format --verify-no-changes`.
 For hot reload run `dotnet watch --project src/Iom.Web`.
-The Web project renders in the browser. Iom.Core embeds version 3.4.6 game data and floor shares. Iom.Tests checks table integrity and default rates across 132 floors.
+The Web project renders in the browser. Iom.Core embeds v3.4.6 game data and calculates ore and vein yields in the browser. Iom.Tests checks data integrity, import and profile handling, dashboard results, rate comparisons and rankings.
 Use synthetic fixtures only. Keep real player exports out of Git and Docker contexts.
 
 ## Dokploy
@@ -53,3 +55,9 @@ The local port is loopback-only. Choose an unused WEB_PORT if sharing a host.
 The production image serves published static files with unprivileged Nginx.
 The development server adds debugging and hot reload. Neither mode needs an application API.
 Verify the container health, browser startup and deep links after rollout.
+
+## Sources and limitations
+
+The reference is [IOM Best Floor To Farm v3.4.6](https://docs.google.com/spreadsheets/d/1I6nTBpxTeCsIN23_CvTRw1Nyqn1qBTZKlJAIpIv9n8w/edit?gid=548859560). Its Welcome sheet credits **CrisRody and Metzli** as original maintainers. This independent calculator uses a fixed data snapshot. Its reference game version is v2.2.64. Updating the source sheet does not update the application.
+
+See the [calculation map and comparison results](CALCULATIONS.md), [sprint plan](SPRINTPLAN.md) and [release checklist](RELEASE.md). The reference tests use cached default values and offline evaluations of workbook formulas. They cover synthetic imports. They do not prove compatibility with every game version, live game export or recalculation in Google Sheets. Actual rates can be lower when a screen takes multiple hits. No accounts, synchronization or server-side profile backups are available.

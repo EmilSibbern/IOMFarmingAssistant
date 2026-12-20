@@ -8,6 +8,11 @@ public class PlayerStore(IJSRuntime js)
 {
     private const string Key = "iom.player";
     public PlayerSettings Data { get; private set; } = new();
+    public bool HasProfile { get; private set; }
+    public double MorphPercent { get; set; }
+    public double GoldPercent { get; set; }
+    public double? MorphChance => Data.UseImport ? MorphPercent / 100 : null;
+    public double? GoldChance => Data.UseImport ? GoldPercent / 100 : null;
     public int VeinId { get; set; } = 1;
     public bool IncludeVeinWorldFour { get; set; }
     public int OreId { get; set; } = 1;
@@ -21,7 +26,11 @@ public class PlayerStore(IJSRuntime js)
         try
         {
             var json = await js.InvokeAsync<string?>("localStorage.getItem", Key);
-            if (json != null) Data = PlayerSettings.Restore(json);
+            if (json != null)
+            {
+                Data = PlayerSettings.Restore(json);
+                HasProfile = true;
+            }
         }
         catch (Exception ex) when (ex is JSException or JsonException)
         {
@@ -32,7 +41,10 @@ public class PlayerStore(IJSRuntime js)
 
     public async Task Save(PlayerSettings data)
     {
+        if (!ReferenceEquals(Data.Imported, data.Imported) || Data.UseImport != data.UseImport)
+            MorphPercent = GoldPercent = 0;
         Data = data;
+        HasProfile = true;
         if (!_protect)
         {
             try
@@ -55,6 +67,8 @@ public class PlayerStore(IJSRuntime js)
         {
             await js.InvokeVoidAsync("localStorage.removeItem", Key);
             Data = new();
+            HasProfile = false;
+            MorphPercent = GoldPercent = 0;
             VeinId = 1;
             IncludeVeinWorldFour = false;
             OreId = 1;

@@ -74,6 +74,8 @@ Compare eligible vein floors and explain a setup matching reference cases.
 
 Demonstrate both calculators on desktop and mobile with passing compatibility checks and a tested deployment guide.
 
+**Completed 2026-12-20.** All 67 tests passed. Chrome verified dashboard agreement, calculator workflows, keyboard navigation and privacy. A clean Docker build passed the local startup rehearsal. See the [release checklist](RELEASE.md) for reproduction steps, limitations and the separate production approval step.
+
 - [S5.1 · Build the dashboard and recommendation summaries](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/37) · Stories #11 · Dependencies #30, #36
 - [S5.2 · Implement calculation explanations and contextual help](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/38) · Stories #10 · Dependencies #37
 - [S5.3 · Complete responsive design and accessibility checks](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/39) · Stories #12 · Dependencies #38

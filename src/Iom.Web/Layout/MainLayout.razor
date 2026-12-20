@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 
+<a class="skip" href="#content" @onclick="SkipNavigation" @onclick:preventDefault>Skip to content</a>
 <header>
     <div class="wrap bar">
         <a class="brand" href="/">
@@ -23,7 +24,7 @@
         <span class="badge">@(Store.Data.UseImport ? "Imported" : "Manual")</span>
     </div>
 </header>
-<main class="wrap">
+<main @ref="content" id="content" class="wrap" tabindex="-1">
     @if (Store.Warning != null)
     {
         <p role="alert">@Store.Warning</p>
@@ -33,10 +34,13 @@
         @Body
     }
 </main>
-<footer class="wrap">IOM Farming Assistant · v@GameData.SourceVersion data <span>Stored on this device only</span></footer>
+<footer class="wrap">IOM Farming Assistant · Data v@(GameData.SourceVersion) <span>Profiles stay in this browser</span></footer>
 
 @code {
+    private ElementReference content;
     private bool ready;
+
+    private async Task SkipNavigation() => await content.FocusAsync();
 
     protected override async Task OnInitializedAsync()
     {

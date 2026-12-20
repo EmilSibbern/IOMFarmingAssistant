@@ -1,0 +1,48 @@
+@if (Missing.Count > 0)
+{
+    <details class="assumptions">
+        <summary>Missing stats · @Missing.Count assumptions used</summary>
+        <ul>
+            @foreach (var entry in Missing)
+            {
+                <li>@entry</li>
+            }
+        </ul>
+        <a href="stats">Review my stats →</a>
+    </details>
+}
+
+@code {
+    [Parameter] public bool Ore { get; set; }
+    [Parameter] public bool Veins { get; set; }
+    private readonly List<string> Missing = [];
+
+    protected override void OnParametersSet()
+    {
+        Missing.Clear();
+        var profile = new FarmingProfile(Store.Data);
+        Add("worlds_unlocked", "Only World 1 is available until you enter your unlocked world.");
+        Add("game_speed_multi", "Game speed defaults to 1× before floor and world adjustments.");
+        Add("ores_per_screen", "Each screen starts with 10 ore nodes.");
+        if (Ore) Add("ore_income_multi", "Ore income defaults to 1×.");
+        if (Veins)
+        {
+            Add("vein_spawn_rate_multi", "Vein spawn rate defaults to 1×.");
+            Add("vein_income_multi", "Vein income defaults to 1×.");
+            if (profile.Imported) Add("vein_researched_array", "Veins in unlocked worlds are assumed researched.");
+        }
+        if (profile.Imported)
+        {
+            Add("current_floor", "Speed is treated as if exported on floor 1.");
+            Add("void_portal_chance", "Portal chance defaults to zero. Drone rates can be identical.");
+            if (profile.Value("void_portal_chance") > 0)
+                Add("void_portal_multi", "The normal portal multiplier defaults to 1×.");
+            if (profile.World == 4) Add("world_4_quest_progress", "World 4 speed is reduced by 80% without quest progress.");
+        }
+    }
+
+    private void Add(string key, string help)
+    {
+        if (!Store.Data.Active.ContainsKey(key)) Missing.Add(help);
+    }
+}

@@ -99,7 +99,7 @@ else
     {
         var reference = showDrone ? result.DroneReferenceRate : result.ReferenceRate;
         <div class="rates">
-            <table>
+            <table aria-label="@(showDrone ? "Floor yields with drone on" : "Floor yields with drone off")">
                 <thead><tr><th>Floor</th><th>Ore/hour</th><th>Efficiency</th><th>Sheet score</th></tr></thead>
                 <tbody>
                     @foreach (var row in ranking.Take(expanded ? ranking.Count : 20))
@@ -109,7 +109,7 @@ else
                         <tr>
                             <th scope="row">@row.Floor @if (row.OneShot == false) { <span aria-label="Extra hits needed" title="Extra hits needed">⚠</span> }</th>
                             <td>@Format(output)</td>
-                            <td><progress value="@efficiency.ToString(CultureInfo.InvariantCulture)" max="1"></progress> @Percent(efficiency)</td>
+                            <td><progress aria-hidden="true" value="@efficiency.ToString(CultureInfo.InvariantCulture)" max="1"></progress> @Percent(efficiency)</td>
                             <td>@(reference > 0 ? Format(output / reference) : "—")</td>
                         </tr>
                     }
@@ -124,15 +124,14 @@ else
     <p>Efficiency compares each floor with the fastest one in this setup. Sheet score uses the workbook’s reference yield. Select a drone setup above to switch rankings.</p>
     <details class="note">
         <summary>How the recommendation works</summary>
+        <p>Each screen starts with @Format(profile.Value("ores_per_screen", 10)) nodes. Multiply by @Format(best.Screens) screens/hour, the income multiplier and the share that produces @Selected.Name.</p>
+        <p>With the drone on, portals replace some direct drops. A higher portal chance can lower your yield when the portal pool contains less of the target ore.</p>
         <p>Floor @best.Floor has @Percent(best.Share) direct @Selected.Name and @Percent(best.PortalShare) in the portal pool. Its portal chance is @Percent(best.PortalChance). The ore and floor income multiplier is @Format(best.Multiplier)×.</p>
         <p>These estimates assume one hit per screen. @(best.OneShot == null ? "Add bomb damage to check that assumption." : best.OneShot.Value ? "Your bomb meets both thresholds." : "Your bomb falls short.")</p>
         <p>Missing stats use World 1, 10 ores per screen, base speed, zero chances and neutral multipliers. World penalties still apply.</p>
     </details>
 }
-@if (profile.Imported && new[] { "worlds_unlocked", "game_speed_multi", "current_floor", "ores_per_screen", "ore_income_multi", "void_portal_chance" }.Any(k => !profile.Has(k)))
-{
-    <p role="status">Partial import. Missing inputs use defaults, so results are estimates.</p>
-}
+<Assumptions Ore="true" />
 
 @code {
     private FarmingProfile profile = null!;
@@ -162,8 +161,7 @@ else
         }
     }
 
-    private static string Format(double value) => value.ToString(
-        value >= 1e9 || value is > 0 and < 0.001 ? "0.###E+0" : "#,0.###", CultureInfo.InvariantCulture);
+    private static string Format(double value) => Recommendation.Format(value);
 
     private static string Percent(double value) => Format(value * 100) + "%";
 }

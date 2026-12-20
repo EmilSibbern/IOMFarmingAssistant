@@ -1,0 +1,17 @@
+<div class="summary" aria-live="polite" aria-atomic="true">
+    @if (Result.Floors != null)
+    {
+        <strong>@Result.FloorLabel</strong>
+        <b>@Recommendation.Format(Result.Rate) @Unit/hour</b>
+        <p>Void Drone · @(Result.Drone ? "Use drone" : "Leave off")</p>
+    }
+    @if (Result.Message != null)
+    {
+        <p>@Result.Message</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Recommendation Result { get; set; } = null!;
+    [Parameter, EditorRequired] public string Unit { get; set; } = "";
+}

@@ -151,3 +151,39 @@ progress { accent-color: var(--mint); margin-right: 10px; height: 10px; width: 4
     nav a { padding-inline: 1px; }
     .vein-rates th { max-width: 6rem; }
 }
+
+.skip { position: absolute; left: 1rem; top: -10rem; z-index: 1; background: #141b2a; padding: 12px; }
+.skip:focus { top: 1rem; }
+main a, summary { min-height: 44px; align-content: center; }
+main a { display: inline-flex; align-items: center; }
+main a:not(.btn) { text-decoration: underline; text-underline-offset: .2em; }
+.ore-tools label:has(input[type=checkbox]) { min-height: 44px; display: flex; align-items: center; cursor: pointer; gap: .5rem; }
+.ore-tools input[type=checkbox] { width: 24px; height: 24px; margin: 0; flex-shrink: 0; }
+input[type=range] { height: 44px; }
+input, textarea, select, button, .btn { border-color: #697998; }
+button, .btn { min-height: 44px; }
+button:disabled { opacity: .8; }
+.control input[readonly] { color: #d1dbf2; }
+input::placeholder, textarea::placeholder { color: #a7b3cd; }
+.hero p { max-width: 42ch; color: #e2e8fc; }
+.recommendations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.recommendations article { display: flex; flex-direction: column; padding-bottom: 14px; background: linear-gradient(130deg, #211d40, #141b2a); }
+.recommendations article + article { background: linear-gradient(130deg, #103036, #141b2a); }
+.recommendations a { align-self: flex-start; }
+.summary { flex: 1; padding-block: 12px 20px; border-bottom: 1px solid #414a63; margin-bottom: 8px; overflow-wrap: anywhere; }
+.summary strong { color: #ffda7d; letter-spacing: -.03em; }
+.summary b { font-size: 1.15rem; }
+.summary p { margin-top: 5px; }
+.assumptions { background: #191f30; padding: 6px 18px; border-radius: 12px; }
+.assumptions ul { margin-block: 0; padding-left: 1.2rem; color: #dae3fa; }
+@media (max-width: 700px) {
+    .recommendations { grid-template-columns: minmax(0, 1fr); }
+    .hero p { max-width: 30ch; }
+    .hero { background-image: linear-gradient(90deg, #141329fa, #17132cd9), url(/mine.svg); }
+}
+@media (max-width: 420px) {
+    nav { font-size: .82rem; }
+    .brand { min-height: 44px; }
+    .actions { row-gap: 12px; }
+    .ore-hero > div { max-width: 100%; overflow-wrap: anywhere; }
+}

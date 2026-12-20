@@ -57,6 +57,7 @@ else
                     else
                     {
                         <input readonly="@Store.Data.UseImport" placeholder="—" maxlength="64" value="@Value(field)"
+                               aria-describedby="@(errors.ContainsKey(field.Id) ? "error-" + field.Id : null)"
                                aria-invalid="@(errors.ContainsKey(field.Id) ? "true" : "false")"
                                @oninput="e => Edit(field, e)" />
                     }
@@ -64,7 +65,7 @@ else
                 </span>
                 @if (errors.TryGetValue(field.Id, out var error))
                 {
-                    <small role="alert">@error</small>
+                    <small id="error-@field.Id" role="alert">@error</small>
                 }
             </label>
         }

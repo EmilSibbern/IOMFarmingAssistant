@@ -7,7 +7,7 @@
 <p>In the game, export JSON from Stats or enter <code>EXPORTSTATS</code> in Options.</p>
 <section class="panel">
     <label for="json">Game export</label>
-    <textarea id="json" spellcheck="false" autocomplete="off" maxlength="2000001" placeholder="Paste your JSON here…" @bind="input" @bind:event="oninput" @bind:after="ClearPreview"></textarea>
+    <textarea id="json" spellcheck="false" autocorrect="off" autocapitalize="off" translate="no" autocomplete="off" maxlength="2000001" placeholder="Paste your JSON here…" @bind="input" @bind:event="oninput" @bind:after="ClearPreview"></textarea>
     <p>Processed in this browser. Only recognized stats are saved. Your manual setup stays separate.</p>
     @if (error != null)
     {
@@ -15,7 +15,7 @@
     }
     @if (preview != null)
     {
-        <h2 role="status">@preview.Count of @Stats.ExportFields.Length stats recognized</h2>
+        <div role="status"><h2>@preview.Count of @Stats.ExportFields.Length stats recognized</h2></div>
         @if (preview.Count < Stats.ExportFields.Length)
         {
             <details>

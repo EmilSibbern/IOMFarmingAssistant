@@ -3,14 +3,42 @@
 <PageTitle>Overview · IOM Farming Assistant</PageTitle>
 
 <section class="hero">
-    <div class="eyebrow">Miner profile</div>
+    <div class="eyebrow">@(Store.HasProfile ? "Miner profile" : "Starter profile")</div>
     <h1>Mining overview</h1>
-    <p>Bring in your game stats or tune your setup by hand.</p>
+    <p>@(Store.HasProfile ? "Choose your targets to compare farming routes." : "These estimates use starter stats. Import your game or enter values to personalize them.")</p>
     <div class="actions">
         <a class="btn primary" href="import">↑ &nbsp; Import stats</a>
         <a class="btn" href="stats">Edit my stats</a>
     </div>
 </section>
+<div class="section"><h2>Farming recommendations</h2></div>
+<div class="recommendations">
+    <article>
+        <label>Ore to farm
+            <select @bind="Store.OreId" @bind:after="UpdateOre">
+                @foreach (var ore in GameData.Ores.Where(o => o.World <= profile.World))
+                {
+                    <option value="@ore.Id">@ore.Name</option>
+                }
+            </select>
+        </label>
+        <RecommendationSummary Result="oreResult" Unit="ore" />
+        <a href="ore">Compare ore floors →</a>
+    </article>
+    <article>
+        <label>Vein to farm
+            <select @bind="Store.VeinId" @bind:after="UpdateVein">
+                @foreach (var (index, vein) in GameData.Veins.Index())
+                {
+                    <option value="@(index + 1)">@vein.Name@(calculator.Restriction(index + 1) == null ? "" : " · Locked")</option>
+                }
+            </select>
+        </label>
+        <RecommendationSummary Result="veinResult" Unit="veins" />
+        <a href="veins">Compare vein floors →</a>
+    </article>
+</div>
+<Assumptions Ore="true" Veins="true" />
 <div class="section"><h2>Current setup</h2><a href="stats">All stats →</a></div>
 <div class="metrics">
     @foreach (var key in new[] { "worlds_unlocked", "current_floor", "game_speed_multi", "ores_per_screen" })
@@ -22,11 +50,25 @@
         </article>
     }
 </div>
-<section class="note">
-    <h2><a href="ore">Best Ore →</a></h2>
-    <p>Compare ore yields and check whether the Void Drone helps.</p>
-</section>
-<section class="note">
-    <h2><a href="veins">Best Veins →</a></h2>
-    <p>Find the fastest floors for a vein and compare natural spawns with portal drops.</p>
-</section>
+
+@code {
+    private FarmingProfile profile = null!;
+    private FarmingOverview overview = null!;
+    private VeinCalculator calculator = null!;
+    private Recommendation oreResult = null!;
+    private Recommendation veinResult = null!;
+
+    protected override void OnInitialized()
+    {
+        profile = new FarmingProfile(Store.Data);
+        calculator = new VeinCalculator(profile);
+        overview = new FarmingOverview(profile);
+        if (GameData.Ores[Store.OreId - 1].World > profile.World) Store.OreId = 1;
+        UpdateOre();
+        UpdateVein();
+    }
+
+    private void UpdateOre() => oreResult = overview.Ore(Store.OreId, Store.IncludeWorldFour);
+    private void UpdateVein() => veinResult = overview.Vein(Store.VeinId, Store.IncludeVeinWorldFour,
+        Store.MorphChance, Store.GoldChance);
+}
