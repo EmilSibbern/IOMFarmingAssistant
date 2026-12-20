@@ -1,0 +1,66 @@
+using System.Text.Json;
+using Iom.Core;
+using Microsoft.JSInterop;
+
+namespace Iom.Web;
+
+public class PlayerStore(IJSRuntime js)
+{
+    private const string Key = "iom.player";
+    public PlayerSettings Data { get; private set; } = new();
+    public string? Warning { get; private set; }
+    public event Action? Changed;
+    private bool _protect;
+
+    public async Task Load()
+    {
+        try
+        {
+            var json = await js.InvokeAsync<string?>("localStorage.getItem", Key);
+            if (json != null) Data = PlayerSettings.Restore(json);
+        }
+        catch (Exception ex) when (ex is JSException or JsonException)
+        {
+            _protect = true;
+            Warning = "Saved stats could not be read. Changes stay in memory until you reset storage.";
+        }
+    }
+
+    public async Task Save(PlayerSettings data)
+    {
+        Data = data;
+        if (!_protect)
+        {
+            try
+            {
+                await js.InvokeVoidAsync("localStorage.setItem", Key, data.Encode());
+                Warning = null;
+            }
+            catch (JSException)
+            {
+                Warning = "Storage unavailable. Changes last only until reload.";
+            }
+        }
+
+        Changed?.Invoke();
+    }
+
+    public async Task<bool> Reset()
+    {
+        try
+        {
+            await js.InvokeVoidAsync("localStorage.removeItem", Key);
+            Data = new();
+            _protect = false;
+            Warning = null;
+            Changed?.Invoke();
+            return true;
+        }
+        catch (JSException)
+        {
+            Warning = "Could not remove saved stats. Check your browser storage permissions.";
+            Changed?.Invoke();
+            return false;
+        }
+    }
+}

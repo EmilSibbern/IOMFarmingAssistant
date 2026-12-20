@@ -1,0 +1,188 @@
+@page "/stats"
+
+<PageTitle>My stats · IOM Farming Assistant</PageTitle>
+<div class="eyebrow">Player setup</div>
+<h1>My stats</h1>
+<div class="actions">
+    <button aria-pressed="@(!Store.Data.UseImport ? "true" : "false")" @onclick="() => Switch(false)">Manual</button>
+    @if (Store.Data.Imported != null)
+    {
+        <button aria-pressed="@(Store.Data.UseImport ? "true" : "false")" @onclick="() => Switch(true)">Imported</button>
+    }
+    else
+    {
+        <a href="import">Import stats →</a>
+    }
+</div>
+@if (Store.Data.UseImport)
+{
+    <p>Imported values are read-only. Copy them to experiment while preserving the original.</p>
+}
+else
+{
+    <p>Use a decimal point and enter chances as percentages. A blank means unknown. Zero is a value.</p>
+}
+<section class="panel">
+    <div class="filters">
+        <label>Category
+            <select @bind="group">
+                @foreach (var category in groups)
+                {
+                    <option>@category</option>
+                }
+            </select>
+        </label>
+        <label>Find a stat
+            <input type="search" placeholder="Search all categories" @bind="search" @bind:event="oninput" />
+        </label>
+    </div>
+    <div class="fields">
+        @foreach (var field in Visible)
+        {
+            <label @key="field.Id">
+                @field.Label
+                <span class="control">
+                    @if (field.Kind == StatKind.Flag)
+                    {
+                        <select disabled="@Store.Data.UseImport" value="@Value(field)" @onchange="e => Edit(field, e)">
+                            <option value="">Unknown</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    }
+                    else
+                    {
+                        <input readonly="@Store.Data.UseImport" placeholder="—" maxlength="64" value="@Value(field)"
+                               aria-invalid="@(errors.ContainsKey(field.Id) ? "true" : "false")"
+                               @oninput="e => Edit(field, e)" />
+                    }
+                    <span>@field.Unit</span>
+                </span>
+                @if (errors.TryGetValue(field.Id, out var error))
+                {
+                    <small role="alert">@error</small>
+                }
+            </label>
+        }
+    </div>
+    @if (!Visible.Any())
+    {
+        <p>No matching stats. Try another name.</p>
+    }
+    @if (errors.Count > 0)
+    {
+        <p role="alert">Fix before saving — @string.Join(", ", errors.Keys.Select(k => Stats.ById[k].Label))</p>
+    }
+    <div class="actions">
+        @if (Store.Data.UseImport)
+        {
+            <button class="primary" @onclick="Copy">Copy to manual</button>
+            <a href="import">New import</a>
+        }
+        else
+        {
+            <button class="primary" disabled="@(errors.Count > 0)" @onclick="Save">Save changes</button>
+            @if (dirty)
+            {
+                <button @onclick="Discard">Discard edits</button>
+            }
+        }
+        <span role="status">@message</span>
+    </div>
+</section>
+<div class="actions">
+    @if (confirm != null)
+    {
+        <span role="alert">@(confirm == "reset" ? "Remove both profiles from this browser?" : "Replace your manual profile with the imported values?")</span>
+        <button class="danger" @onclick="Confirm">@(confirm == "reset" ? "Confirm reset" : "Replace manual")</button>
+        <button @onclick="() => confirm = null">Cancel</button>
+    }
+    else
+    {
+        <button class="danger" @onclick="Reset">Reset all stats</button>
+    }
+</div>
+<NavigationLock ConfirmExternalNavigation="@dirty" OnBeforeInternalNavigation="Guard" />
+
+@code {
+    private readonly string[] groups = ["Progress", "Ore & floors", "Portals", "Veins", "Drones", "Crafting", "Bombs"];
+    private string group = "Progress";
+    private string search = "";
+    private string? message;
+    private string? confirm;
+    private bool dirty;
+    private Dictionary<string, string> draft = [];
+    private readonly Dictionary<string, string> errors = [];
+
+    private IEnumerable<Stat> Visible => (Store.Data.UseImport ? Stats.ExportFields : Stats.Fields).Where(s => string.IsNullOrWhiteSpace(search)
+        ? s.Group == group
+        : s.Label.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase)
+          || s.Key.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    protected override void OnInitialized() => Discard();
+
+    private string Value(Stat field) => (Store.Data.UseImport ? Store.Data.Imported! : draft).GetValueOrDefault(field.Id, "");
+
+    private void Discard()
+    {
+        draft = new(Store.Data.Manual);
+        errors.Clear();
+        dirty = false;
+        confirm = message = null;
+    }
+
+    private void Edit(Stat field, ChangeEventArgs e)
+    {
+        if (Store.Data.UseImport) return;
+        var text = e.Value?.ToString()?.Trim() ?? "";
+        if (text == "") draft.Remove(field.Id);
+        else draft[field.Id] = text;
+        errors.Remove(field.Id);
+        if (text != "" && field.Validate(text) is string error) errors[field.Id] = error;
+        dirty = true;
+        message = "Unsaved changes";
+        confirm = null;
+    }
+
+    private void Guard(LocationChangingContext context)
+    {
+        if (!dirty) return;
+        context.PreventNavigation();
+        message = "Save or discard edits before leaving.";
+    }
+
+    private async Task Switch(bool imported)
+    {
+        if (dirty)
+        {
+            message = "Save or discard edits before switching.";
+            return;
+        }
+        await Store.Save(Store.Data with { UseImport = imported });
+        Discard();
+    }
+
+    private async Task Save()
+    {
+        if (errors.Count != 0 || Store.Data.UseImport) return;
+        await Store.Save(Store.Data with { Manual = new(draft) });
+        Discard();
+        message = Store.Warning == null ? "Saved on this device" : "Updated for this session";
+    }
+
+    private void Copy() => confirm = "copy";
+    private void Reset() => confirm = "reset";
+
+    private async Task Confirm()
+    {
+        if (confirm == "reset")
+        {
+            if (!await Store.Reset()) return;
+        }
+        else if (confirm == "copy")
+            await Store.Save(Store.Data with { Manual = new(Store.Data.Imported!), UseImport = false });
+        Discard();
+        group = "Progress";
+        search = "";
+    }
+}

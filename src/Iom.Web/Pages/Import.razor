@@ -1,0 +1,78 @@
+@page "/import"
+@inject NavigationManager Navigation
+
+<PageTitle>Import · IOM Farming Assistant</PageTitle>
+<div class="eyebrow">Player setup</div>
+<h1>Import stats</h1>
+<p>In the game, export JSON from Stats or enter <code>EXPORTSTATS</code> in Options.</p>
+<section class="panel">
+    <label for="json">Game export</label>
+    <textarea id="json" spellcheck="false" autocomplete="off" maxlength="2000001" placeholder="Paste your JSON here…" @bind="input" @bind:event="oninput" @bind:after="ClearPreview"></textarea>
+    <p>Processed in this browser. Only recognized stats are saved. Your manual setup stays separate.</p>
+    @if (error != null)
+    {
+        <p role="alert">@error</p>
+    }
+    @if (preview != null)
+    {
+        <h2 role="status">@preview.Count of @Stats.ExportFields.Length stats recognized</h2>
+        @if (preview.Count < Stats.ExportFields.Length)
+        {
+            <details>
+                <summary>Missing stats will stay blank</summary>
+                <p>@string.Join(", ", Stats.ExportFields.Where(s => !preview.ContainsKey(s.Id)).Select(s => s.Label))</p>
+            </details>
+        }
+        <details>
+            <summary>Review recognized values</summary>
+            @foreach (var stat in Stats.ExportFields.Where(s => preview.ContainsKey(s.Id)))
+            {
+                <div class="reading">@stat.Label <b>@preview[stat.Id]@stat.Unit</b></div>
+            }
+        </details>
+        <div class="actions">
+            <button class="primary" @onclick="Apply">@(Store.Data.Imported == null ? "Use imported stats" : "Replace imported stats")</button>
+            <button @onclick="ClearPreview">Cancel</button>
+        </div>
+    }
+    else
+    {
+        <div class="actions">
+            <button class="primary" @onclick="Review">Review import</button>
+            <button @onclick="Example">Try sample</button>
+        </div>
+    }
+</section>
+
+@code {
+    private string input = "";
+    private string? error;
+    private Dictionary<string, string>? preview;
+
+    private void ClearPreview()
+    {
+        preview = null;
+        error = null;
+    }
+
+    private void Example()
+    {
+        ClearPreview();
+        input = """{"worlds_unlocked":2,"current_floor":48,"game_speed_multi":1.5,"ores_per_screen":12,"golden_ore_chance":25,"void_portal_chance":0}""";
+    }
+
+    private void Review()
+    {
+        ClearPreview();
+        try { preview = StatsImport.Parse(input); }
+        catch (System.Text.Json.JsonException) { error = "Invalid JSON. Copy the full export and try again."; }
+        catch (FormatException ex) { error = ex.Message; }
+    }
+
+    private async Task Apply()
+    {
+        if (preview == null) return;
+        await Store.Save(Store.Data with { Imported = preview, UseImport = true });
+        Navigation.NavigateTo("stats");
+    }
+}

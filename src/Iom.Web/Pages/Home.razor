@@ -1,10 +1,28 @@
 @page "/"
 
-<PageTitle>IOM Farming Assistant</PageTitle>
+<PageTitle>Overview · IOM Farming Assistant</PageTitle>
 
-<main>
-    <small>◆ &nbsp; IOM &nbsp; / &nbsp; DEVELOPMENT PREVIEW</small>
-    <h1>Farming Assistant</h1>
-    <p>Ore and vein recommendations are under development.</p>
-    <p>This preview runs in your browser. No game export is needed.</p>
-</main>
+<section class="hero">
+    <div class="eyebrow">Miner profile</div>
+    <h1>Mining overview</h1>
+    <p>Bring in your game stats or tune your setup by hand.</p>
+    <div class="actions">
+        <a class="btn primary" href="import">↑ &nbsp; Import stats</a>
+        <a class="btn" href="stats">Edit my stats</a>
+    </div>
+</section>
+<div class="section"><h2>Current setup</h2><a href="stats">All stats →</a></div>
+<div class="metrics">
+    @foreach (var key in new[] { "worlds_unlocked", "current_floor", "game_speed_multi", "ores_per_screen" })
+    {
+        var stat = Stats.ById[key];
+        <article>
+            <span>@stat.Label</span>
+            <strong>@(Store.Data.Active.TryGetValue(key, out var value) ? value + stat.Unit : "—")</strong>
+        </article>
+    }
+</div>
+<section class="note">
+    <h2>Farming calculators</h2>
+    <p>Best Ore and Best Veins are in development. You can set up your profile now.</p>
+</section>

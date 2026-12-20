@@ -36,6 +36,8 @@ Start the container and show documented formula dependencies and verified refere
 
 Import a game export, edit stats and reload with saved values intact.
 
+**Completed 2026-12-20.** Verified the [player setup workflow](README.md#player-setup) using synthetic game JSON. All 32 tests passed. Checked keyboard access and layout at 360 and 1160 pixels, manual edits, mode switching, reload, storage failures and confirmed reset in Chrome. A live player export was unavailable.
+
 - [S2.1 · Implement the player stats model](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/20) · Stories #2, #3 · Dependencies #17
 - [S2.2 · Implement JSON import and validation](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/21) · Stories #2, #13 · Dependencies #20
 - [S2.3 · Build the dark application layout and navigation](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/22) · Stories #12, #13 · Dependencies #15

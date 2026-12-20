@@ -1,3 +1,47 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@implements IDisposable
 
-@Body
+<header>
+    <div class="wrap bar">
+        <a class="brand" href="/">
+            <svg width="35" height="38" viewBox="0 0 36 40" aria-hidden="true">
+                <path fill="#9273ff" d="M18 1 34 10 32 28 18 39 3 28 1 10Z"/>
+                <path fill="#d9cbff" d="M18 1 1 10 12 14Z"/>
+                <path fill="#6ef5eb" d="M18 1 12 14 25 14Z"/>
+                <path fill="#5537c5" d="M12 14 18 39 25 14Z"/>
+                <path fill="#bfacff" d="M1 10 12 14 18 39Z"/>
+            </svg>
+            IOM <span>Farming Assistant</span>
+        </a>
+        <nav aria-label="Primary">
+            <NavLink href="/" Match="NavLinkMatch.All">Overview</NavLink>
+            <NavLink href="stats">My stats</NavLink>
+            <NavLink href="import">Import</NavLink>
+        </nav>
+        <span class="badge">@(Store.Data.UseImport ? "Imported" : "Manual")</span>
+    </div>
+</header>
+<main class="wrap">
+    @if (Store.Warning != null)
+    {
+        <p role="alert">@Store.Warning</p>
+    }
+    @if (ready)
+    {
+        @Body
+    }
+</main>
+<footer class="wrap">IOM Farming Assistant · v@GameData.SourceVersion data <span>Stored on this device only</span></footer>
+
+@code {
+    private bool ready;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.Changed += StateHasChanged;
+        await Store.Load();
+        ready = true;
+    }
+
+    public void Dispose() => Store.Changed -= StateHasChanged;
+}
