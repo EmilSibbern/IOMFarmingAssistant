@@ -61,6 +61,8 @@ Select an ore and match floor rankings and drone advice against reference cases.
 
 Compare eligible vein floors and explain a setup matching reference cases.
 
+**Completed 2026-12-20.** All 62 tests passed, including 960 vein rate comparisons. The [verification report](CALCULATIONS.md#best-veins-verification) records both drone states across four worlds. Chrome checks covered the World 4 toggle, portal-only recommendations, research restrictions, warnings, Veinmorpher adjustments, navigation and both calculators. US07 covers both ore and vein advice.
+
 - [S4.1 · Implement vein eligibility and world restrictions](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/31) · Stories #8 · Dependencies #25
 - [S4.2 · Implement vein spawn and income modifiers](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/32) · Stories #8 · Dependencies #31
 - [S4.3 · Implement vein efficiency calculations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/33) · Stories #8, #9 · Dependencies #32

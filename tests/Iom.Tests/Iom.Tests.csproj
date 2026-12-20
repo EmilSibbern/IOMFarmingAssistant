@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="VeinRates.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="OreRates.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="DefaultRates.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

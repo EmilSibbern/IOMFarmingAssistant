@@ -8,6 +8,8 @@ public class PlayerStore(IJSRuntime js)
 {
     private const string Key = "iom.player";
     public PlayerSettings Data { get; private set; } = new();
+    public int VeinId { get; set; } = 1;
+    public bool IncludeVeinWorldFour { get; set; }
     public int OreId { get; set; } = 1;
     public bool IncludeWorldFour { get; set; }
     public string? Warning { get; private set; }
@@ -53,6 +55,8 @@ public class PlayerStore(IJSRuntime js)
         {
             await js.InvokeVoidAsync("localStorage.removeItem", Key);
             Data = new();
+            VeinId = 1;
+            IncludeVeinWorldFour = false;
             OreId = 1;
             IncludeWorldFour = false;
             _protect = false;

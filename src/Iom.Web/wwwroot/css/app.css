@@ -135,3 +135,19 @@ progress { accent-color: var(--mint); margin-right: 10px; height: 10px; width: 4
     th, td { padding: 10px 5px; }
     .section { gap: 6px; }
 }
+
+.vein-best h2, .vein-rates th { overflow-wrap: anywhere; }
+.vein-best > div { max-width: 100%; }
+.vein-rates th { max-width: 18rem; }
+.vein-bombs { margin-top: 20px; }
+.vein-bombs input { padding: 0; accent-color: var(--mint); }
+@media (max-width: 960px) {
+    .bar { flex-wrap: wrap; padding-top: 14px; gap: 6px; }
+    nav { order: 3; width: 100%; justify-content: space-between; }
+    nav a { padding-block: 15px; }
+}
+@media (max-width: 520px) {
+    nav { flex-wrap: wrap; gap: 2px; font-size: .79rem; }
+    nav a { padding-inline: 1px; }
+    .vein-rates th { max-width: 6rem; }
+}

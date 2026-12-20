@@ -1,0 +1,198 @@
+@page "/veins"
+@using System.Globalization
+
+<PageTitle>Best Veins · IOM Farming Assistant</PageTitle>
+<div class="eyebrow">Farming calculator</div>
+<h1>Best Veins</h1>
+<div class="ore-tools">
+    <label>Vein to farm
+        <select @bind="Store.VeinId" @bind:after="Calculate">
+            @foreach (var group in GameData.Veins.Index().GroupBy(pair => VeinCalculator.World(pair.Item)))
+            {
+                <optgroup label="World @group.Key">
+                    @foreach (var (index, vein) in group)
+                    {
+                        <option value="@(index + 1)">@vein.Name@(calculator.Restriction(index + 1) == null ? "" : " · Locked")</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </label>
+    @if (profile.World == 4 && VeinCalculator.World(Selected) < 4)
+    {
+        <label><input type="checkbox" @bind="Store.IncludeVeinWorldFour" @bind:after="Calculate" /> Include World 4 floors</label>
+    }
+    <a href="stats">Edit my stats →</a>
+</div>
+<p>Natural zone · World @VeinCalculator.World(Selected), floors @Selected.Start–@Selected.End</p>
+@if (profile.Imported)
+{
+    <details>
+        <summary>Veinmorpher chances</summary>
+        <p>These two chances are absent from game exports. Adjust them for this visit.</p>
+        <div class="fields vein-bombs">
+            <label>Morph all ores to veins · @morph%
+                <input type="range" min="0" max="100" step="0.1" @bind="morph" @bind:event="oninput" @bind:after="Calculate" />
+            </label>
+            <label>Make all veins golden · @gold%
+                <input type="range" min="0" max="100" step="0.1" @bind="gold" @bind:event="oninput" @bind:after="Calculate" />
+            </label>
+        </div>
+    </details>
+}
+@if (result == null)
+{
+    <p role="alert">Numbers exceed the calculator’s range. Reduce multipliers in My stats.</p>
+}
+else if (result.Unavailable != null)
+{
+    <p role="status" class="note">@result.Unavailable</p>
+}
+else
+{
+    var best = result.Ranking[0];
+    var off = result.BaseRanking.FirstOrDefault();
+    var on = result.DroneRanking.FirstOrDefault();
+    var ranking = showDrone ? result.DroneRanking : result.BaseRanking;
+    var reference = showDrone ? result.DroneReference : result.Reference;
+    var sample = result.Floors.First(f => f.Floor == best.Floors[0]);
+    <section class="ore-hero vein-best" aria-live="polite">
+        <div>
+            <div class="eyebrow">Recommended · @Selected.Name</div>
+            <h2>@(best.Floors.Length == 1 ? "Floor" : "Floors") @best.Label</h2>
+            <p>@(best.Floors.Length > 1 ? "These floors tie for first place." : sample.InZone ? "Inside the natural zone" : "Outside the natural zone · Portal drops only")</p>
+        </div>
+        <div>
+            <strong>@Format(best.Rate)</strong> veins/hour
+            <p>@Format(best.Rate / 60) veins/minute</p>
+        </div>
+    </section>
+    <div class="section"><h2>Void Drone</h2><span class="badge">@(result.UseDrone ? "Use drone" : "Leave off")</span></div>
+    <div class="drone-grid">
+        @foreach (var drone in new[] { false, true })
+        {
+            var top = drone ? on : off;
+            <button aria-pressed="@(showDrone == drone ? "true" : "false")" @onclick="() => Compare(drone)">
+                <span>@(drone ? "Drone on" : "Drone off") · @(top == null ? "No yield" : $"{(top.Floors.Length == 1 ? "Floor" : "Floors")} {top.Label}")</span>
+                <b>@Format(top?.Rate ?? 0) veins/hour</b>
+            </button>
+        }
+    </div>
+    @if (off?.Rate == on?.Rate)
+    {
+        <p>Both setups yield the same amount. At zero portal chance the sheet bases its advice on ownership or unlocked worlds.</p>
+    }
+    else if (on != null && off != null)
+    {
+        <p>@Format(100 * Math.Abs(on.Rate - off.Rate) / Math.Min(on.Rate, off.Rate))% more veins with the drone @(result.UseDrone ? "on" : "off") when each setup uses its best floor.</p>
+    }
+    @if (!profile.Imported && (profile.World < 2 || !profile.Enabled("is_drone_void_equipped")))
+    {
+        <p>Portals require World 2, the Void Drone equipped and a positive portal chance in My stats.</p>
+    }
+    @foreach (var warning in Warnings())
+    {
+        <p role="status">@warning</p>
+    }
+    <div class="section"><h2>Floor comparison</h2><span>@(showDrone ? "Drone on" : "Drone off")</span></div>
+    @if (ranking.Count == 0)
+    {
+        <p>No floors yield this vein with the selected setup.</p>
+    }
+    else
+    {
+        <div class="rates vein-rates">
+            <table>
+                <thead><tr><th>Floors</th><th>Veins/hour</th><th>Efficiency</th><th>Sheet score</th></tr></thead>
+                <tbody>
+                    @foreach (var row in ranking.Take(expanded ? ranking.Count : 5))
+                    {
+                        var efficiency = row.Rate / ranking[0].Rate;
+                        <tr>
+                            <th scope="row">@row.Label</th>
+                            <td>@Format(row.Rate)</td>
+                            <td><progress value="@efficiency.ToString(CultureInfo.InvariantCulture)" max="1"></progress> @Format(efficiency * 100)%</td>
+                            <td>@(reference > 0 ? Format(row.Rate / reference) : "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (ranking.Count > 5)
+        {
+            <button class="more" @onclick="() => expanded = !expanded">@(expanded ? "Show top 5" : $"Show all {ranking.Count} groups")</button>
+        }
+    }
+    <p>Equal rates share a row. Efficiency compares each group with the fastest in this setup. Sheet score uses the workbook’s reference yield.</p>
+    <details class="note">
+        <summary>How the recommendation works</summary>
+        <p>Before portals, the spawn estimate is @Format(result.Spawn) per screen with a @Format(result.Income)× income multiplier. The natural rarity is 1 in @Selected.Rarity.</p>
+        <p>Floor @sample.Floor processes @Format(sample.Screens) screens/hour. Its portal chance is @Format(sample.PortalChance * 100)%, and @Format(sample.NodeFraction * 100)% of its portal pool can produce @Selected.Name.</p>
+        <p>Only positive rates appear. Floors outside the natural zone need portal drops. Your profile unlocks worlds through @profile.World. Earlier veins exclude World 4 unless you enable it.</p>
+    </details>
+}
+
+@code {
+    private FarmingProfile profile = null!;
+    private VeinCalculator calculator = null!;
+    private VeinResult? result;
+    private Vein Selected => GameData.Veins[Store.VeinId - 1];
+    private bool showDrone;
+    private bool expanded;
+    private double morph;
+    private double gold;
+
+    protected override void OnInitialized()
+    {
+        profile = new FarmingProfile(Store.Data);
+        calculator = new VeinCalculator(profile);
+        Calculate();
+    }
+
+    private void Compare(bool drone)
+    {
+        showDrone = drone;
+        expanded = false;
+    }
+
+    private void Calculate()
+    {
+        try
+        {
+            result = calculator.Calculate(Store.VeinId, Store.IncludeVeinWorldFour,
+                profile.Imported ? morph / 100 : null, profile.Imported ? gold / 100 : null);
+            Compare(result.UseDrone);
+        }
+        catch (OverflowException)
+        {
+            result = null;
+        }
+    }
+
+    private IEnumerable<string> Warnings()
+    {
+        if (!profile.Imported) yield break;
+        if (profile.Value("current_floor") is >= 103 and <= 106 or >= 129 and <= 132)
+            yield return "Your export came from a floor with 0.4× portal chance. Re-export outside floors 103–106 and 129–132 for reliable advice.";
+        if (!profile.Has("vein_researched_array"))
+            yield return "Research data is missing. This estimate assumes the selected vein is researched.";
+        if (!profile.Has("vein_spawn_rate_multi") || !profile.Has("vein_income_multi") || !profile.Has("game_speed_multi"))
+            yield return "Missing speed, spawn or income multipliers default to 1×.";
+        if (Store.Data.Active.TryGetValue("version", out var version) && version.TrimStart('v', 'V') != "2.2.64")
+            yield return "This export differs from the reference game version v2.2.64.";
+        foreach (var (id, name) in new[] { (7, "Void"), (4, "Veinseeker"), (10, "Minotaur") })
+        {
+            var owned = $"drones_suit_owned_array[{id}]";
+            var equipped = $"is_drone_{name.ToLowerInvariant()}_equipped";
+            if (id == 7 && profile.Has(owned) && !profile.Enabled(owned))
+                yield return "Your export shows no Void Drone. The comparison uses the supplied portal stats.";
+            else if (profile.Enabled(owned) && profile.Has(equipped) && !profile.Enabled(equipped))
+                yield return $"The {name} Drone is unlocked but not equipped.";
+            else if (profile.Enabled(equipped) && profile.Has(equipped + "_and_fueled") && !profile.Enabled(equipped + "_and_fueled"))
+                yield return $"The {name} Drone needs fuel.";
+        }
+    }
+
+    private static string Format(double value) => value.ToString(
+        value >= 1e9 || value is > 0 and < 0.001 ? "0.###E+0" : "#,0.###", CultureInfo.InvariantCulture);
+}

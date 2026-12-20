@@ -1,7 +1,15 @@
 # IOM Farming Assistant
 
 A browser-only Blazor WebAssembly tool for comparing ore and vein farming floors.
-The current version supports local profiles, game imports and the Best Ore calculator. Best Veins is planned for Sprint 4.
+The current version supports local profiles, game imports, Best Ore and Best Veins.
+
+## Best Veins
+
+Open [Best Veins](http://localhost:5080/veins) after starting Compose. Select any of the 21 veins. Locked entries explain the missing world or research requirement. The natural zone shows where the vein normally spawns. Portal drops can make a floor outside that zone the best choice.
+
+The recommendation compares the best **Drone off** and **Drone on** rates. Select either card to inspect its ranking. Equal rates share a row. **Show all** expands beyond the first five groups. Enable **Include World 4 floors** to consider World 4 for earlier veins.
+
+Set spawn, income, research and Veinmorpher values under **My stats → Veins** for manual profiles. A blank research count assumes the vein is unlocked within your world, while zero blocks all veins. Double spawn applies through the specified research count. For imported profiles, open **Veinmorpher chances** on the calculator to adjust the two values absent from the export. These overrides reset when leaving the page. See [vein reference cases](CALCULATIONS.md#best-veins-verification).
 
 ## Best Ore
 

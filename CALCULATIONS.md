@@ -87,3 +87,35 @@ This check covers the workbook calculation path for those scenarios. It does not
 ### Interpretation
 
 The efficiency column divides the rate by the best rate in the selected comparison. The sheet score divides it by X34 or X35. Missing stats use the defaults described in the calculator. The portal chance keeps its uncapped value until the local floor penalty is applied. One-shot warnings use strict greater-than damage and guaranteed critical tiers. A warning does not change the rate. Imported crafting advice compares Y70 and Y71 when the necessary crafting fields exist and the denominator is nonzero.
+
+## Best Veins verification
+
+Run `dotnet test -c Release --filter FullyQualifiedName~VeinTests`. The [scenarios](tests/Iom.Tests/VeinTests.cs) use version 3.4.6. Each cell below shows the best floors and veins per hour. The report rounds rates to three decimals. The test compares seven decimal places.
+
+| Profile | Drone | Expected | Actual | Recommendation |
+|---|---|---|---|---|
+| World 1 Stone | Off | 1–8 · 192 | 1–8 · 192 | Off at zero chance |
+| World 1 Stone | On | 1–8 · 192 | 1–8 · 192 | Equal yield |
+| World 2 Magma | Off | 9–18 · 864 | 9–18 · 864 | Lower yield |
+| World 2 Magma | On | 18 · 1,056 | 18 · 1,056 | On |
+| World 3 Industrial | Off | 85–88 · 29,079 | 85–88 · 29,079 | Off |
+| World 3 Industrial | On | 88 · 19,356.393 | 88 · 19,356.393 | Lower yield |
+| Imported Wonderland | Off | 103–108 · 1,625.702 | 103–108 · 1,625.702 | Lower yield |
+| Imported Wonderland | On | 109 · 1,899.757 | 109 · 1,899.757 | On |
+| Imported Industrial | Off | 85–88 · 2,322.432 | 85–88 · 2,322.432 | Lower yield |
+| Imported Industrial | On | 93 · 3,209.880 | 93 · 3,209.880 | On |
+
+### Reproduction
+
+- Stone uses the unmodified World 1 defaults. Floors 1–8 score 1. Floor 9 yields zero.
+- Magma uses World 2, spawn 2×, income 3× and a fueled grade 1 Void Drone with 25% portal chance. The natural zone starts at floor 9 but portal eligibility starts at ore 6.
+- Industrial uses World 3, spawn 2×, income 3×, grade 2 Void fuel, 50% portals and 50% golden portals at 2×. Golden, rainbow and gleaming chances are 25%, 40% and 50% with multipliers 2×, 3× and 4×. Veinmorpher chances are 10% and 30%.
+- The synthetic World 4 export in VeinTests has 21 researched veins, 17 double-spawn upgrades, 150% portal chance and speed 1.05× on floor 89. Select Wonderland, then Industrial with World 4 included. Floor 109 can beat the Wonderland zone through portal drops alone.
+
+### Reference method and limitations
+
+The [rate fixture](tests/Iom.Tests/VeinRates.csv) was generated independently of the C# engine. An offline evaluator read the arithmetic expressions from the XLSX export, supplied the corresponding manual cells or synthetic JSON J/K inputs and evaluated Best Veins V5:V26, speed and portal helpers, V61:V67 and AM node fractions. It substituted each floor’s source values in AE:AK, forcing V63 off and on to compare AJ and the forced AK column. Default results were cross-checked against the saved AJ and AK values for World 1.
+
+The five scenarios cover 42, 72, 102, 132 and 132 floors. Tests compare all 960 rates and both positive orderings. Additional cases check locked worlds, research, zero yield, chance crossover, stacked multipliers and adjacent rate grouping within 1e-9 relative tolerance. Crossover checks use a 50% Stone portal chance and base multipliers 0.99×, 1× and 1.01×. Only the last one recommends the drone.
+
+The offline evaluation does not execute the live Sheets parser or dynamic ranking functions. Imported scenarios use synthetic data. Missing research is treated as unknown, with an explicit warning for imports. Manual research counts can simulate progression even though the original sheet checks those counts only for imports.
