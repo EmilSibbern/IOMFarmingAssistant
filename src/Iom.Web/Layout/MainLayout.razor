@@ -21,6 +21,7 @@
             <NavLink href="stats">My stats</NavLink>
             <NavLink href="import">Import</NavLink>
         </nav>
+        <DisplaySettings Changed="value => display = value" />
         <span class="badge">@(Store.Data.UseImport ? "Imported" : "Manual")</span>
     </div>
 </header>
@@ -31,7 +32,9 @@
     }
     @if (ready)
     {
-        @Body
+        <CascadingValue Value="display">
+            @Body
+        </CascadingValue>
     }
 </main>
 <footer class="wrap">IOM Farming Assistant · Data v@(GameData.SourceVersion) <span>Profiles stay in this browser</span></footer>
@@ -39,6 +42,7 @@
 @code {
     private ElementReference content;
     private bool ready;
+    private NumberDisplay display = new();
 
     private async Task SkipNavigation() => await content.FocusAsync();
 

@@ -63,8 +63,8 @@ else
             <p>@(best.Floors.Length > 1 ? "These floors tie for first place." : sample.InZone ? "Inside the natural zone" : "Outside the natural zone · Portal drops only")</p>
         </div>
         <div>
-            <strong>@Format(best.Rate)</strong> veins/hour
-            <p>@Format(best.Rate / 60) veins/minute</p>
+            <strong><DisplayValue Value="@(best.Rate)" /></strong> veins/hour
+            <p><DisplayValue Value="@(best.Rate / 60)" /> veins/minute</p>
         </div>
     </section>
     <div class="section"><h2>Void Drone</h2><span class="badge">@(result.UseDrone ? "Use drone" : "Leave off")</span></div>
@@ -74,7 +74,7 @@ else
             var top = drone ? on : off;
             <button aria-pressed="@(showDrone == drone ? "true" : "false")" @onclick="() => Compare(drone)">
                 <span>@(drone ? "Drone on" : "Drone off") · @(top == null ? "No yield" : $"{(top.Floors.Length == 1 ? "Floor" : "Floors")} {top.Label}")</span>
-                <b>@Format(top?.Rate ?? 0) veins/hour</b>
+                <b><DisplayValue Value="@(top?.Rate ?? 0)" /> veins/hour</b>
             </button>
         }
     </div>
@@ -84,7 +84,7 @@ else
     }
     else if (on != null && off != null)
     {
-        <p>@Format(100 * Math.Abs(on.Rate - off.Rate) / Math.Min(on.Rate, off.Rate))% more veins with the drone @(result.UseDrone ? "on" : "off") when each setup uses its best floor.</p>
+        <p><DisplayValue Value="@(100 * Math.Abs(on.Rate - off.Rate) / Math.Min(on.Rate, off.Rate))" />% more veins with the drone @(result.UseDrone ? "on" : "off") when each setup uses its best floor.</p>
     }
     @if (!profile.Imported && (profile.World < 2 || !profile.Enabled("is_drone_void_equipped")))
     {
@@ -110,9 +110,9 @@ else
                         var efficiency = row.Rate / ranking[0].Rate;
                         <tr>
                             <th scope="row">@row.Label</th>
-                            <td>@Format(row.Rate)</td>
-                            <td><progress aria-hidden="true" value="@efficiency.ToString(CultureInfo.InvariantCulture)" max="1"></progress> @Format(efficiency * 100)%</td>
-                            <td>@(reference > 0 ? Format(row.Rate / reference) : "—")</td>
+                            <td><DisplayValue Value="@(row.Rate)" /></td>
+                            <td><progress aria-hidden="true" value="@efficiency.ToString(CultureInfo.InvariantCulture)" max="1"></progress> <DisplayValue Value="@(efficiency * 100)" />%</td>
+                            <td><DisplayValue Value="@(reference > 0 ? row.Rate / reference : (double?)null)" /></td>
                         </tr>
                     }
                 </tbody>
@@ -127,8 +127,8 @@ else
     <details class="note">
         <summary>How the recommendation works</summary>
         <p>The spawn rate is capped by the number of ore nodes. Research can double it. Golden, rainbow and gleaming effects multiply the resulting income.</p>
-        <p>Before portals, the spawn estimate is @Format(result.Spawn) per screen with a @Format(result.Income)× income multiplier. The natural rarity is 1 in @Selected.Rarity.</p>
-        <p>Floor @sample.Floor processes @Format(sample.Screens) screens/hour. Its portal chance is @Format(sample.PortalChance * 100)%, and @Format(sample.NodeFraction * 100)% of its portal pool can produce @Selected.Name.</p>
+        <p>Before portals, the spawn estimate is <DisplayValue Value="@(result.Spawn)" /> per screen with a <DisplayValue Value="@(result.Income)" />× income multiplier. The natural rarity is 1 in <DisplayValue Value="Selected.Rarity" />.</p>
+        <p>Floor @sample.Floor processes <DisplayValue Value="@(sample.Screens)" /> screens/hour. Its portal chance is <DisplayValue Value="@(sample.PortalChance * 100)" />%, and <DisplayValue Value="@(sample.NodeFraction * 100)" />% of its portal pool can produce @Selected.Name.</p>
         <p>Only positive rates appear. Floors outside the natural zone need portal drops. Your profile unlocks worlds through @profile.World. Earlier veins exclude World 4 unless you enable it.</p>
     </details>
 }
@@ -191,6 +191,4 @@ else
                 yield return $"The {name} Drone needs fuel.";
         }
     }
-
-    private static string Format(double value) => Recommendation.Format(value);
 }

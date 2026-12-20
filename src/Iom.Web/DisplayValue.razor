@@ -1,0 +1,16 @@
+@using System.Globalization
+
+@if (Value is double number)
+{
+    <data value="@number.ToString("R", CultureInfo.InvariantCulture)"
+          title="@number.ToString("R", CultureInfo.InvariantCulture)">@Display.Format(number)</data>
+}
+else
+{
+    <text>—</text>
+}
+
+@code {
+    [CascadingParameter] public NumberDisplay Display { get; set; } = null!;
+    [Parameter, EditorRequired] public double? Value { get; set; }
+}

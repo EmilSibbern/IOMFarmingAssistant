@@ -1,0 +1,83 @@
+@inject IJSRuntime JS
+
+<button class="display-toggle" popovertarget="display-options" aria-label="Display settings" title="Display settings">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 6h4m6 0h8M3 18h8m6 0h4" />
+        <circle cx="10" cy="6" r="3" />
+        <circle cx="14" cy="18" r="3" />
+    </svg>
+</button>
+<section popover="auto" id="display-options" aria-labelledby="display-heading">
+    <h2 id="display-heading">Display settings</h2>
+    <label>
+        Number notation
+        <select @bind="mode" @bind:after="Save">
+            @foreach (var option in Enum.GetValues<Notation>())
+            {
+                <option value="@option">@option</option>
+            }
+        </select>
+    </label>
+    <fieldset>
+        <legend>Decimal places</legend>
+        @foreach (var count in Enumerable.Range(0, 4))
+        {
+            <button aria-pressed="@(places == count ? "true" : "false")" @onclick="() => SetPlaces(count)">@count</button>
+        }
+    </fieldset>
+    <div class="display-preview">Preview <output>@Current.Format(1234567000000)</output></div>
+    @if (temporary)
+    {
+        <p role="status">Settings apply to this tab only. Browser storage is unavailable.</p>
+    }
+</section>
+
+@code {
+    private const string Key = "iom.display";
+    private Notation mode = Notation.Gaming;
+    private int places = 2;
+    private bool temporary;
+    private NumberDisplay Current => new(mode, places);
+
+    [Parameter] public EventCallback<NumberDisplay> Changed { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var stored = await JS.InvokeAsync<string?>("localStorage.getItem", Key);
+            if (stored?.Split(':') is [var name, var digits] &&
+                Enum.TryParse<Notation>(name, out var saved) && Enum.IsDefined(saved) &&
+                int.TryParse(digits, out var precision) && precision is >= 0 and <= 3)
+            {
+                mode = saved;
+                places = precision;
+                await Changed.InvokeAsync(Current);
+            }
+        }
+        catch (JSException)
+        {
+            temporary = true;
+        }
+    }
+
+    private Task SetPlaces(int value)
+    {
+        places = value;
+        return Save();
+    }
+
+    private async Task Save()
+    {
+        await Changed.InvokeAsync(Current);
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", Key, $"{mode}:{places}");
+            temporary = false;
+        }
+        catch (JSException)
+        {
+            temporary = true;
+        }
+    }
+}

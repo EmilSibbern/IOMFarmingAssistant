@@ -187,3 +187,38 @@ input::placeholder, textarea::placeholder { color: #a7b3cd; }
     .actions { row-gap: 12px; }
     .ore-hero > div { max-width: 100%; overflow-wrap: anywhere; }
 }
+
+/* Number display preferences */
+.display-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--mint);
+}
+#display-options {
+    position: fixed;
+    inset: 68px max(4.5vw, (100vw - 1080px) / 2) auto auto;
+    margin: 0;
+    width: min(320px, 91vw);
+    max-height: calc(100dvh - 84px);
+    padding: 20px;
+    color: white;
+    background: #141b2a;
+    border: 1px solid #495575;
+    border-radius: 16px;
+    box-shadow: 0 16px 48px #0009;
+}
+#display-options h2 { font-size: 1.15rem; margin: 0 0 18px; }
+#display-options fieldset { display: flex; gap: 6px; border: 0; padding: 0; margin: 18px 0; }
+#display-options legend { margin-bottom: 8px; font-size: .94rem; font-weight: 600; }
+#display-options button { flex: 1; min-height: 44px; padding: 6px; }
+#display-options button[aria-pressed=true] { border-color: #bdaaff; background: #483781; }
+.display-preview { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: var(--muted); }
+.display-preview output { color: var(--mint); font-weight: 700; }
+data[title] { cursor: help; overflow-wrap: anywhere; }
+td data { overflow-wrap: normal; }
+@media (max-width: 380px) {
+    .brand span { display: none; }
+}

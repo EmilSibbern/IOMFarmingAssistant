@@ -2,7 +2,7 @@
     @if (Result.Floors != null)
     {
         <strong>@Result.FloorLabel</strong>
-        <b>@Recommendation.Format(Result.Rate) @Unit/hour</b>
+        <b><DisplayValue Value="@(Result.Rate)" /> @Unit/hour</b>
         <p>Void Drone · @(Result.Drone ? "Use drone" : "Leave off")</p>
     }
     @if (Result.Message != null)

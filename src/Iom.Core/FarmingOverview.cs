@@ -1,14 +1,9 @@
-using System.Globalization;
-
 namespace Iom.Core;
 
 public record Recommendation(string? Floors, double Rate, bool Drone, string? Message)
 {
     public string FloorLabel => Floors == null ? "" : Floors.Contains('–') || Floors.Contains(',')
         ? $"Floors {Floors}" : $"Floor {Floors}";
-
-    public static string Format(double value) => value.ToString(
-        value >= 1e9 || value is > 0 and < 0.001 ? "0.###E+0" : "#,0.###", CultureInfo.InvariantCulture);
 }
 
 public sealed class FarmingOverview(FarmingProfile profile)
