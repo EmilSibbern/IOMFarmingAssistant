@@ -24,6 +24,8 @@ Follow tasks in order. Story milestones indicate final acceptance. No estimates 
 
 Start the container and show documented formula dependencies and verified reference data.
 
+**Completed 2026-12-20.** The Compose container passed its health check. All 10 tests passed, including 792 comparisons with the manual defaults. See the [calculation map](CALCULATIONS.md), [import index](IMPORT.md) and [reference tests](tests/Iom.Tests/ReferenceTests.cs). Modified player profiles and full calculator parity remain scheduled for later sprints.
+
 - [S1.1 · Initialize solution and project structure](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/15) · Stories #14, #1 · Dependencies None
 - [S1.2 · Configure Docker, Compose and development environment](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/16) · Stories #14 · Dependencies #15
 - [S1.3 · Document spreadsheet formulas and dependencies](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/17) · Stories #1 · Dependencies #15

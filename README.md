@@ -2,7 +2,7 @@
 
 A browser-only Blazor WebAssembly tool for comparing ore and vein farming floors.
 This Sprint 1 preview shows the application shell. Import, rankings and recommendations are pending.
-See the [sprint plan](SPRINTPLAN.md) and [initial calculation notes](CALCULATIONS.md).
+See the [sprint plan](SPRINTPLAN.md) and [calculation map and reference examples](CALCULATIONS.md).
 
 ## Local preview
 
@@ -16,7 +16,7 @@ No credentials, host .NET runtime, database, migrations or persistent server vol
 Use the .NET 10 SDK (container build uses 10.0.400).
 Run `dotnet build -c Release`, `dotnet test -c Release` and `dotnet format --verify-no-changes`.
 For hot reload run `dotnet watch --project src/Iom.Web`.
-The Web project renders in the browser. Iom.Core contains pure calculation logic tested by Iom.Tests.
+The Web project renders in the browser. Iom.Core embeds version 3.4.6 game data and floor shares. Iom.Tests checks table integrity and default rates across 132 floors.
 Use synthetic fixtures only. Keep real player exports out of Git and Docker contexts.
 
 ## Dokploy

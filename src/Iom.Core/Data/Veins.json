@@ -1,0 +1,23 @@
+[
+    {"Name": "Stone Vein", "Start": 1, "End": 8, "Rarity": 15, "FirstOre": 1, "LastOre": 5},
+    {"Name": "Magma Vein", "Start": 9, "End": 18, "Rarity": 20, "FirstOre": 6, "LastOre": 10},
+    {"Name": "Virtual Vein", "Start": 19, "End": 24, "Rarity": 25, "FirstOre": 11, "LastOre": 14},
+    {"Name": "Space Vein", "Start": 25, "End": 30, "Rarity": 30, "FirstOre": 15, "LastOre": 18},
+    {"Name": "Cloud Vein", "Start": 31, "End": 36, "Rarity": 35, "FirstOre": 19, "LastOre": 22},
+    {"Name": "Atomic Vein", "Start": 37, "End": 42, "Rarity": 40, "FirstOre": 23, "LastOre": 26},
+    {"Name": "Deep Sea Vein", "Start": 43, "End": 48, "Rarity": 50, "FirstOre": 27, "LastOre": 30},
+    {"Name": "Beach Vein", "Start": 49, "End": 54, "Rarity": 50, "FirstOre": 31, "LastOre": 34},
+    {"Name": "Valley Vein", "Start": 55, "End": 60, "Rarity": 50, "FirstOre": 35, "LastOre": 38},
+    {"Name": "Jungle Vein", "Start": 61, "End": 66, "Rarity": 50, "FirstOre": 39, "LastOre": 42},
+    {"Name": "Volcano Vein", "Start": 67, "End": 72, "Rarity": 50, "FirstOre": 43, "LastOre": 46},
+    {"Name": "Jurassic Vein", "Start": 73, "End": 78, "Rarity": 70, "FirstOre": 47, "LastOre": 50},
+    {"Name": "Roman Vein", "Start": 79, "End": 84, "Rarity": 70, "FirstOre": 51, "LastOre": 54},
+    {"Name": "Industrial Vein", "Start": 85, "End": 90, "Rarity": 70, "FirstOre": 55, "LastOre": 58},
+    {"Name": "Warfront Vein", "Start": 91, "End": 96, "Rarity": 70, "FirstOre": 59, "LastOre": 62},
+    {"Name": "Neon Vein", "Start": 97, "End": 102, "Rarity": 70, "FirstOre": 63, "LastOre": 66},
+    {"Name": "Wonderland Vein", "Start": 103, "End": 108, "Rarity": 100, "FirstOre": 67, "LastOre": 70},
+    {"Name": "Pirate Vein", "Start": 109, "End": 114, "Rarity": 100, "FirstOre": 71, "LastOre": 74},
+    {"Name": "Arabian Vein", "Start": 115, "End": 120, "Rarity": 100, "FirstOre": 75, "LastOre": 78},
+    {"Name": "Enchanted Vein", "Start": 121, "End": 126, "Rarity": 100, "FirstOre": 79, "LastOre": 82},
+    {"Name": "Candyland Vein", "Start": 127, "End": 132, "Rarity": 100, "FirstOre": 83, "LastOre": 86}
+]
