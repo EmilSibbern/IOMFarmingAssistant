@@ -8,6 +8,8 @@ public class PlayerStore(IJSRuntime js)
 {
     private const string Key = "iom.player";
     public PlayerSettings Data { get; private set; } = new();
+    public int OreId { get; set; } = 1;
+    public bool IncludeWorldFour { get; set; }
     public string? Warning { get; private set; }
     public event Action? Changed;
     private bool _protect;
@@ -51,6 +53,8 @@ public class PlayerStore(IJSRuntime js)
         {
             await js.InvokeVoidAsync("localStorage.removeItem", Key);
             Data = new();
+            OreId = 1;
+            IncludeWorldFour = false;
             _protect = false;
             Warning = null;
             Changed?.Invoke();

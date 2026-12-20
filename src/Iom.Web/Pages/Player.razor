@@ -36,6 +36,10 @@ else
             <input type="search" placeholder="Search all categories" @bind="search" @bind:event="oninput" />
         </label>
     </div>
+    @if (group == "Portals" && !Store.Data.UseImport)
+    {
+        <p>Manual portal strength comes from Void Drone equipment, fuel grade and World 4 bonuses. The normal portal multiplier applies to imported profiles only.</p>
+    }
     <div class="fields">
         @foreach (var field in Visible)
         {
@@ -114,7 +118,7 @@ else
     private Dictionary<string, string> draft = [];
     private readonly Dictionary<string, string> errors = [];
 
-    private IEnumerable<Stat> Visible => (Store.Data.UseImport ? Stats.ExportFields : Stats.Fields).Where(s => string.IsNullOrWhiteSpace(search)
+    private IEnumerable<Stat> Visible => (Store.Data.UseImport ? Stats.ExportFields : Stats.Fields).Where(s => Store.Data.UseImport || s.Key != "void_portal_multi").Where(s => string.IsNullOrWhiteSpace(search)
         ? s.Group == group
         : s.Label.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase)
           || s.Key.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));

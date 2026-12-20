@@ -89,3 +89,49 @@ textarea { min-height: 190px; resize: vertical; font: 1rem/1.5 monospace; }
     .badge { padding-inline: 8px; }
     footer { gap: 4px; }
 }
+
+.ore-tools, .ore-hero { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.ore-tools { margin-top: 20px; align-items: flex-end; }
+.ore-tools label:first-child { flex: 1; min-width: 210px; max-width: 360px; }
+.ore-tools input { width: auto; accent-color: var(--mint); }
+.ore-tools a { margin-left: auto; }
+.ore-hero {
+    margin-top: 26px;
+    justify-content: space-between;
+    padding: clamp(24px, 4vw, 42px);
+    background: linear-gradient(110deg, #261e4b, #1d203b 55%, #113038);
+    border: 1px solid #514282;
+    border-radius: 18px;
+}
+.ore-hero h2, .ore-hero strong { font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.04em; }
+.ore-hero strong { color: #ffda7d; display: block; }
+.ore-hero p { margin: 0; }
+.drone-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.drone-grid button { padding: 18px; text-align: left; background: #141b2a; overflow-wrap: anywhere; }
+.drone-grid button[aria-pressed=true] { border-color: #9c80ff; background: #282147; }
+.drone-grid span { color: #c5cbdf; font-size: .9rem; }
+.drone-grid b { display: block; font-size: 1.18rem; margin-top: 6px; }
+.rates { overflow-x: auto; background: #141b2a; border: 1px solid var(--line); border-radius: 14px; }
+table { width: 100%; text-align: right; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 14px 20px; }
+th:first-child { text-align: left; }
+thead { color: #c0c9df; font-size: .9rem; }
+tbody tr { border-top: 1px solid var(--line); }
+tbody tr:first-child { background: #173135; color: var(--mint); font-weight: bold; }
+progress { accent-color: var(--mint); margin-right: 10px; height: 10px; width: 45%; }
+.more { margin-top: 12px; }
+@media (max-width: 880px) {
+    nav { gap: 10px; }
+    th, td { padding: 12px 8px; }
+    progress { display: none; }
+}
+@media (max-width: 560px) {
+    table, nav { font-size: .84rem; }
+    nav { gap: 3px; }
+    .ore-tools label:first-child { max-width: none; }
+    .drone-grid { gap: 8px; }
+    .drone-grid button { padding: 12px; }
+    .drone-grid b { font-size: 1rem; }
+    th, td { padding: 10px 5px; }
+    .section { gap: 6px; }
+}

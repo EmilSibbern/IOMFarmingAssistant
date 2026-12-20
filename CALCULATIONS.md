@@ -60,3 +60,30 @@ Imported speed starts with JSON K12. Remove the current floor speed modifier and
 ## Export limitations
 
 The XLSX contains DUMMYFUNCTION wrappers in JSON (151), Best Ore (30), Best Veins (4) and Floors (884). They affect JSON parsing, dynamic lists, interval filters and spilled ranking results. Some cells retain only a cached value or an error, including AY2. Never substitute those errors for player stats. Use the original Sheets formulas and recalculated comparison cases for imported profiles, nonzero portal effects, bomb decisions and full ranking checks in later sprints.
+
+## Best Ore verification
+
+Run `dotnet test -c Release --filter FullyQualifiedName~OreTests`. The [test inputs](tests/Iom.Tests/OreTests.cs) and [independent rate fixture](tests/Iom.Tests/OreRates.csv) use the v3.4.6 reference. Each pair below gives the leading floor and ore per hour. Rates shown here are rounded to three decimal places.
+
+| Profile | Drone | Expected | Actual | Advice |
+|---|---|---|---|---|
+| Default Tin | Off | 1 · 23,040 | 1 · 23,040 | Off |
+| Default Tin | On | 1 · 23,040 | 1 · 23,040 | Equal yield |
+| Modified Tin | Off | 1 · 46,080 | 1 · 46,080 | Lower yield |
+| Modified Tin | On | 1 · 86,400 | 1 · 86,400 | On |
+| Imported Omeletite | Off | 73 · 389,965.363 | 73 · 389,965.363 | Off |
+| Imported Omeletite | On | 73 · 302,396.013 | 73 · 302,396.013 | Lower yield |
+
+- **Default** uses World 1, 10 ores per screen and 1× speed. Floors 1 and 2 score 0.8 and 0.5. The independently recalculated values also match the cached U and V columns.
+- **Modified manual** uses World 2 with the Void Drone equipped and fueled at grade 1, 25% portal chance, 50% golden floor chance and a 3× golden floor multiplier. The top four drone floors are 1, 2, 3 and 4 at 86,400, 64,800, 26,880 and 24,000.
+- **Imported** uses the synthetic Export constant in OreTests. Select Omeletite and include World 4. Floor 89 at 1.05× converts to 2× base speed after removing 0.75 and 0.7 factors. The best two unassisted floors are 73 and 74. The first four drone floors are 73, 74, 75 and 76.
+
+### How the reference was produced
+
+An independent offline evaluator read the arithmetic expressions from the XLSX export. It applied manual inputs or synthetic JSON J/K values to Best Ore V5:V31, V50, V52, V63 and V65:V71, then evaluated AA12, portal weights AA17:AB23 and Floors Y2:Y5. For each floor it substituted the source row A:N into the P2:V2 expressions. The resulting CSV stores U and V for 42, 72 and 132 floors respectively. The tests compare all 492 rates to five decimal places and check the full positive ordering by yield descending and floor ascending.
+
+This check covers the workbook calculation path for those scenarios. It does not execute Google Sheets' JSON text parser or its spilled sorting functions. Inputs for the imported case are synthetic. Version-specific behavior on other game exports remains unverified.
+
+### Interpretation
+
+The efficiency column divides the rate by the best rate in the selected comparison. The sheet score divides it by X34 or X35. Missing stats use the defaults described in the calculator. The portal chance keeps its uncapped value until the local floor penalty is applied. One-shot warnings use strict greater-than damage and guaranteed critical tiers. A warning does not change the rate. Imported crafting advice compares Y70 and Y71 when the necessary crafting fields exist and the denominator is nonzero.

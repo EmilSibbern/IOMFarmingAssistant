@@ -1,7 +1,15 @@
 # IOM Farming Assistant
 
 A browser-only Blazor WebAssembly tool for comparing ore and vein farming floors.
-The current version supports local profiles and game imports. Ore and vein rankings are scheduled for the next two sprints.
+The current version supports local profiles, game imports and the Best Ore calculator. Best Veins is planned for Sprint 4.
+
+## Best Ore
+
+Open [Best Ore](http://localhost:5080/ore) after starting Compose. Select an ore in an unlocked world. The top card shows the recommended setup. Select **Drone off** or **Drone on** to compare the rankings without changing your saved equipment. The comparison shows the first 20 positive results and can expand to all eligible floors. To include World 4 for earlier ores, use the checkbox after unlocking World 4.
+
+Use **Edit my stats** to adjust your profile, save and return to the calculator. Your selected ore stays active during navigation while unlocked. A reload starts with Tin. For manual portals, select World 2 or above, enable the Void Drone in Drones and set its chance in Portals. Fuel and World 4 upgrades affect the multiplier. Imported profiles use the supplied multiplier. The zero-chance recommendation follows the sheet even when both setups yield the same amount.
+
+A warning indicates when bomb damage cannot reliably clear a floor in one hit. Rates assume one hit per screen. Imported profiles with crafting data also receive bomb advice. See [reference cases](CALCULATIONS.md#best-ore-verification) for reproducible examples.
 
 ## Player setup
 
@@ -12,7 +20,7 @@ The current version supports local profiles and game imports. Ore and vein ranki
 
 The game export stays in browser memory during review. Only recognized values, manual edits and the selected mode persist in local storage under `iom.player` (schema 1). Profiles are local to the browser and site origin. Anyone using that browser profile can see them. A read failure protects existing storage until an explicit reset. Write failures leave changes in memory for the session.
 
-See the [export field index](IMPORT.md). The importer accepts JSON objects up to two million characters. It stores raw percentage points for later calculations. The two steak fields share one timer. Research accepts a count or a list of enabled flags. The three manual-only controls are World 4 speed reduction and both Veinmorpher chances. Tests use synthetic inputs derived from the workbook. Compatibility with an unmodified live game export remains unverified.
+See the [export field index](IMPORT.md). The importer accepts JSON objects up to two million characters. It stores raw percentage points for later calculations. The two steak fields share one timer. Research accepts a count or a list of enabled flags. Manual-only controls include World 4 speed reduction, six portal bonuses and both Veinmorpher chances. Tests use synthetic inputs derived from the workbook. Compatibility with an unmodified live game export remains unverified.
 See the [sprint plan](SPRINTPLAN.md) and [calculation map and reference examples](CALCULATIONS.md).
 
 ## Local preview

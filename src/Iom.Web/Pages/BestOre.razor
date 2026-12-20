@@ -1,0 +1,169 @@
+@page "/ore"
+@using System.Globalization
+
+<PageTitle>Best Ore · IOM Farming Assistant</PageTitle>
+<div class="eyebrow">Farming calculator</div>
+<h1>Best Ore</h1>
+<div class="ore-tools">
+    <label>Ore to farm
+        <select @bind="Store.OreId" @bind:after="Calculate">
+            @foreach (var world in GameData.Ores.Where(o => o.World <= profile.World).GroupBy(o => o.World))
+            {
+                <optgroup label="World @world.Key">
+                    @foreach (var ore in world)
+                    {
+                        <option value="@ore.Id">@ore.Name</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </label>
+    @if (profile.World == 4 && Store.OreId <= 66)
+    {
+        <label><input type="checkbox" @bind="Store.IncludeWorldFour" @bind:after="Calculate" /> Include World 4 floors</label>
+    }
+    <a href="stats">Edit my stats →</a>
+</div>
+@if (result == null)
+{
+    <p role="alert">A value exceeds the calculator’s number range. Reduce the multipliers in My stats.</p>
+}
+else if (result.Ranking.Count == 0)
+{
+    <p role="status">No positive yield for @Selected.Name. Check ores per screen and income multipliers.</p>
+}
+else
+{
+    var best = result.Ranking[0];
+    var rate = best.Rate(result.UseDrone);
+    var off = result.BaseRanking.FirstOrDefault();
+    var on = result.DroneRanking.FirstOrDefault();
+    var same = on?.WithDrone == off?.Base;
+    <section class="ore-hero" aria-live="polite">
+        <div>
+            <div class="eyebrow">Recommended · @Selected.Name</div>
+            <h2>Floor @best.Floor</h2>
+            <p>World @GameData.Floors[best.Floor - 1].World · @Format(best.Screens) screens/hour</p>
+        </div>
+        <div>
+            <strong>@Format(rate)</strong> ore/hour
+            <p>@Format(rate / 60) ore/minute</p>
+        </div>
+    </section>
+    @if (profile.OneShot(Selected) == false)
+    {
+        <p role="alert">Your bomb cannot reliably clear @Selected.Name in one hit.</p>
+    }
+    else if (result.Ranking.Take(5).Any(r => r.OneShot == false))
+    {
+        <p role="alert">At least one leading floor needs extra hits. Look for the warning marks in the comparison.</p>
+    }
+    @if (profile.Imported && new OreCalculator(profile).RecommendedBomb(Selected) is string bomb)
+    {
+        <p>Crafting recommendation · <b>@bomb</b> for @Selected.Name</p>
+    }
+    @if (profile.Imported && Store.Data.Active.TryGetValue("version", out var version) && version.TrimStart('v', 'V') != "2.2.64")
+    {
+        <p role="status">Your game version differs from v2.2.64, the version listed in the reference sheet.</p>
+    }
+    <div class="section"><h2>Void Drone</h2><span class="badge">@(result.UseDrone ? "Use drone" : "Leave off")</span></div>
+    <div class="drone-grid">
+        @foreach (var drone in new[] { false, true })
+        {
+            var top = drone ? on : off;
+            <button aria-pressed="@(showDrone == drone ? "true" : "false")" @onclick="() => showDrone = drone">
+                <span>@(drone ? "Drone on" : "Drone off") · @(top == null ? "No yield" : $"Floor {top.Floor}")</span>
+                <b>@Format(top?.Rate(drone) ?? 0) ore/hour</b>
+            </button>
+        }
+    </div>
+    @if (same)
+    {
+        <p>Both setups yield the same amount. @(best.PortalChance == 0 ? "At zero portal chance the sheet uses ownership or world unlocks for its advice." : "The sheet favors leaving the drone off on a tie.")</p>
+    }
+    else if (on != null && off != null)
+    {
+        <p>@Percent(Math.Abs(on.WithDrone - off.Base) / Math.Min(on.WithDrone, off.Base)) more ore with the drone @(result.UseDrone ? "on" : "off"), comparing each setup’s best floor.</p>
+    }
+    @if (!profile.Imported && (!profile.Enabled("is_drone_void_equipped") || profile.World < 2))
+    {
+        <p>To model portals, unlock World 2, enable Void Drone equipped in My stats and set a portal chance.</p>
+    }
+    <div class="section"><h2>Floor comparison</h2><span>@(showDrone ? "Drone on" : "Drone off")</span></div>
+    var ranking = showDrone ? result.DroneRanking : result.BaseRanking;
+    @if (ranking.Count == 0)
+    {
+        <p>No positive yield with this setup.</p>
+    }
+    else
+    {
+        var reference = showDrone ? result.DroneReferenceRate : result.ReferenceRate;
+        <div class="rates">
+            <table>
+                <thead><tr><th>Floor</th><th>Ore/hour</th><th>Efficiency</th><th>Sheet score</th></tr></thead>
+                <tbody>
+                    @foreach (var row in ranking.Take(expanded ? ranking.Count : 20))
+                    {
+                        var output = row.Rate(showDrone);
+                        var efficiency = output / ranking[0].Rate(showDrone);
+                        <tr>
+                            <th scope="row">@row.Floor @if (row.OneShot == false) { <span aria-label="Extra hits needed" title="Extra hits needed">⚠</span> }</th>
+                            <td>@Format(output)</td>
+                            <td><progress value="@efficiency.ToString(CultureInfo.InvariantCulture)" max="1"></progress> @Percent(efficiency)</td>
+                            <td>@(reference > 0 ? Format(output / reference) : "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (ranking.Count > 20)
+        {
+            <button class="more" @onclick="() => expanded = !expanded">@(expanded ? "Show top 20" : $"Show all {ranking.Count} floors")</button>
+        }
+    }
+    <p>Efficiency compares each floor with the fastest one in this setup. Sheet score uses the workbook’s reference yield. Select a drone setup above to switch rankings.</p>
+    <details class="note">
+        <summary>How the recommendation works</summary>
+        <p>Floor @best.Floor has @Percent(best.Share) direct @Selected.Name and @Percent(best.PortalShare) in the portal pool. Its portal chance is @Percent(best.PortalChance). The ore and floor income multiplier is @Format(best.Multiplier)×.</p>
+        <p>These estimates assume one hit per screen. @(best.OneShot == null ? "Add bomb damage to check that assumption." : best.OneShot.Value ? "Your bomb meets both thresholds." : "Your bomb falls short.")</p>
+        <p>Missing stats use World 1, 10 ores per screen, base speed, zero chances and neutral multipliers. World penalties still apply.</p>
+    </details>
+}
+@if (profile.Imported && new[] { "worlds_unlocked", "game_speed_multi", "current_floor", "ores_per_screen", "ore_income_multi", "void_portal_chance" }.Any(k => !profile.Has(k)))
+{
+    <p role="status">Partial import. Missing inputs use defaults, so results are estimates.</p>
+}
+
+@code {
+    private FarmingProfile profile = null!;
+    private OreResult? result;
+    private bool showDrone;
+    private bool expanded;
+    private Ore Selected => GameData.Ores[Store.OreId - 1];
+
+    protected override void OnInitialized()
+    {
+        profile = new FarmingProfile(Store.Data);
+        if (Selected.World > profile.World) Store.OreId = 1;
+        Calculate();
+    }
+
+    private void Calculate()
+    {
+        expanded = false;
+        try
+        {
+            result = new OreCalculator(profile).Calculate(Store.OreId, Store.IncludeWorldFour);
+            showDrone = result.UseDrone;
+        }
+        catch (OverflowException)
+        {
+            result = null;
+        }
+    }
+
+    private static string Format(double value) => value.ToString(
+        value >= 1e9 || value is > 0 and < 0.001 ? "0.###E+0" : "#,0.###", CultureInfo.InvariantCulture);
+
+    private static string Percent(double value) => Format(value * 100) + "%";
+}

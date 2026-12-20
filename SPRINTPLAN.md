@@ -48,6 +48,8 @@ Import a game export, edit stats and reload with saved values intact.
 
 Select an ore and match floor rankings and drone advice against reference cases.
 
+**Completed 2026-12-20.** All 46 tests passed. The [ore verification report](CALCULATIONS.md#best-ore-verification) covers 492 rates and both drone rankings for three profiles. Chrome checks covered selection, edits, expanded rankings, one-shot warnings, zero yield and synthetic import. US07 remains open for its Sprint 4 vein checks.
+
 - [S3.1 · Implement floor and world calculations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/25) · Stories #5 · Dependencies #19, #20
 - [S3.2 · Implement portal and ore modifiers](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/26) · Stories #5 · Dependencies #25
 - [S3.3 · Implement ore efficiency calculations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/27) · Stories #5, #6 · Dependencies #25, #26

@@ -133,6 +133,12 @@ public static class Stats
     public static readonly Stat[] Fields =
     [
         .. ExportFields,
+        new("manual_coal", "Coal generator portal level", "Portals", StatKind.Count),
+        new("manual_upgrade", "World 4 upgrade 400 level", "Portals", StatKind.Count),
+        new("manual_omni", "Omniportal bundle purchased", "Portals", StatKind.Flag),
+        new("manual_contract", "Contract Ob71+ level", "Portals", StatKind.Count),
+        new("manual_exchange", "Arcanist exchange level", "Portals", StatKind.Count),
+        new("manual_hydra", "Hydra star level", "Portals", StatKind.Count),
         new("manual_w4_reduction", "World 4 speed reduction", "Progress", StatKind.Percent),
         new("manual_vein_morph", "Morph all ores to veins", "Veins", StatKind.Percent),
         new("manual_vein_gold", "Make all veins golden", "Veins", StatKind.Percent)
