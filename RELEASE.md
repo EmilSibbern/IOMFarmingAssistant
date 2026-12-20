@@ -1,5 +1,15 @@
 # Release checklist
 
+## Sprint 6 display checks
+
+Verified locally with the Docker release build at 1280 pixels wide and 375 × 812 CSS pixels. All 92 Release tests passed, including 25 formatter cases. Mobile coverage used a resized browser viewport.
+
+1. Start in a fresh browser profile. Confirm Overview shows Tin on Floor 1 at **23.04K** per hour with Gaming and two places selected.
+2. Open Display settings with Enter. Choose Scientific and three places. Check for **2.304E+4** and a hover value of **23040**.
+3. Press Escape and open Best Ore. Select Standard, check **23,040**, reload, and confirm Standard and three places are still selected.
+4. At mobile width, open Best Veins. For Stone Vein, switch Scientific from zero to one place. Confirm **2E+2** becomes **1.9E+2** while the underlying rate stays **192**. Check the preview and ensure the controls fit.
+5. Restore Gaming and two places. Confirm both the settings and results update without a page reload.
+
 ## Local verification · 2026-12-20
 
 These checks apply to the Sprint 5 build using the v3.4.6 calculator snapshot. Production deployment is a separate decision.

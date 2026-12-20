@@ -5,6 +5,20 @@ Choose an ore and a vein on **Overview** to see the recommended floors, hourly y
 
 The app shares the selected targets, World 4 switches and imported Veinmorpher adjustments between pages. Reloading resets those temporary choices. Saved profiles stay in this browser. Expand **Missing stats** to see which defaults affect the estimate. On a calculator, open **How the recommendation works** for the contributing rates and multipliers.
 
+## Display settings
+
+Open the sliders button in the header to change number notation and choose 0–3 decimal places. The preview and calculated values update immediately. Hover over a result to see the underlying value. For example, the starter Tin rate of 23,040 per hour displays as follows with two decimal places.
+
+| Mode | Display |
+| --- | --- |
+| Gaming (default) | 23.04K |
+| Scientific | 2.3E+4 |
+| Standard | 23,040 |
+
+Gaming uses K, M, B, T, Qa, Qi, Sx, Sp, Oc, No and Dc in steps of 1,000, followed by aa, ab and so on. The default is two decimal places. Trailing zeros disappear and rounding can promote a value to the next suffix. A nonzero value that would round to zero uses scientific notation.
+
+Preferences stay in this browser under `iom.display`, separate from player profiles. If storage is unavailable, the selection lasts for the current page session. Raw stat inputs, floor identifiers and the calculations behind rankings keep their original values.
+
 ## Best Veins
 
 Open [Best Veins](http://localhost:5080/veins) after starting Compose. Select any of the 21 veins. Locked entries explain the missing world or research requirement. The natural zone shows where the vein normally spawns. Portal drops can make a floor outside that zone the best choice.

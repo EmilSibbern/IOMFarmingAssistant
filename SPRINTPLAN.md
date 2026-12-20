@@ -19,7 +19,6 @@ Follow tasks in order. Story milestones indicate final acceptance. No estimates 
 - [US12 · Use the application on mobile](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/12)
 - [US13 · Use the application privately without registration](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/13)
 - [US14 · Run and maintain the application](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/14)
-
 - [US15 · Choose how farming numbers are displayed](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/43)
 
 ## [Sprint 1 — Foundation and spreadsheet analysis](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/1)
@@ -88,6 +87,8 @@ Demonstrate both calculators on desktop and mobile with passing compatibility ch
 ## [Sprint 6 — Number notation and display preferences](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/6)
 
 Choose Gaming, Scientific or Standard and 0–3 decimals on desktop and mobile. Verify immediate updates on Overview, Best Ore and Best Veins, reload persistence, precise hover values and unchanged calculation results.
+
+**Completed 2026-12-20.** All 92 Release tests passed. The local Docker build passed desktop and mobile viewport checks, including keyboard controls, live formatting and reload persistence. See [display checks](RELEASE.md#sprint-6-display-checks).
 
 - [S6.1 · Format farming values in three notations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/44) · Story #43 · Dependencies #42
 - [S6.2 · Add responsive display settings and live results](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/45) · Story #43 · Dependencies #44
