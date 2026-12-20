@@ -20,6 +20,8 @@ Follow tasks in order. Story milestones indicate final acceptance. No estimates 
 - [US13 · Use the application privately without registration](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/13)
 - [US14 · Run and maintain the application](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/14)
 
+- [US15 · Choose how farming numbers are displayed](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/43)
+
 ## [Sprint 1 — Foundation and spreadsheet analysis](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/1)
 
 Start the container and show documented formula dependencies and verified reference data.
@@ -82,3 +84,11 @@ Demonstrate both calculators on desktop and mobile with passing compatibility ch
 - [S5.4 · Complete regression and spreadsheet compatibility testing](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/40) · Stories #1, #13 · Dependencies #39
 - [S5.5 · Verify Docker configuration and hosting readiness](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/41) · Stories #14 · Dependencies #16, #40
 - [S5.6 · Complete documentation, credits and release checklist](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/42) · Stories #14 · Dependencies #41
+
+## [Sprint 6 — Number notation and display preferences](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/6)
+
+Choose Gaming, Scientific or Standard and 0–3 decimals on desktop and mobile. Verify immediate updates on Overview, Best Ore and Best Veins, reload persistence, precise hover values and unchanged calculation results.
+
+- [S6.1 · Format farming values in three notations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/44) · Story #43 · Dependencies #42
+- [S6.2 · Add responsive display settings and live results](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/45) · Story #43 · Dependencies #44
+- [S6.3 · Verify display preferences and document behavior](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/46) · Story #43 · Dependencies #45
