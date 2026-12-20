@@ -1,0 +1,74 @@
+# IOM Farming Assistant
+
+[Project](https://github.com/users/EmilSibbern/projects/4) · [Milestones](https://github.com/EmilSibbern/IOMFarmingAssistant/milestones)
+
+Follow tasks in order. Story milestones indicate final acceptance. No estimates or dates assigned. Production deployment requires separate approval.
+
+## User stories
+- [US01 · Reliable game data and calculation accuracy](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/1)
+- [US02 · Import game stats](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/2)
+- [US03 · Manually configure player stats](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/3)
+- [US04 · Remember player settings](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/4)
+- [US05 · Find the best floor for ore](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/5)
+- [US06 · Compare ore farming efficiency](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/6)
+- [US07 · Receive drone recommendations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/7)
+- [US08 · Find the best floor for veins](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/8)
+- [US09 · Compare vein farming efficiency](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/9)
+- [US10 · Understand calculation results](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/10)
+- [US11 · View a personalized dashboard](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/11)
+- [US12 · Use the application on mobile](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/12)
+- [US13 · Use the application privately without registration](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/13)
+- [US14 · Run and maintain the application](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/14)
+
+## [Sprint 1 — Foundation and spreadsheet analysis](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/1)
+
+Start the container and show documented formula dependencies and verified reference data.
+
+- [S1.1 · Initialize solution and project structure](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/15) · Stories #14, #1 · Dependencies None
+- [S1.2 · Configure Docker, Compose and development environment](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/16) · Stories #14 · Dependencies #15
+- [S1.3 · Document spreadsheet formulas and dependencies](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/17) · Stories #1 · Dependencies #15
+- [S1.4 · Extract and validate game data tables](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/18) · Stories #1 · Dependencies #17
+- [S1.5 · Establish calculation reference tests](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/19) · Stories #1 · Dependencies #18
+
+## [Sprint 2 — Game stats and player configuration](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/2)
+
+Import a game export, edit stats and reload with saved values intact.
+
+- [S2.1 · Implement the player stats model](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/20) · Stories #2, #3 · Dependencies #17
+- [S2.2 · Implement JSON import and validation](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/21) · Stories #2, #13 · Dependencies #20
+- [S2.3 · Build the dark application layout and navigation](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/22) · Stories #12, #13 · Dependencies #15
+- [S2.4 · Implement manual stat editing](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/23) · Stories #3 · Dependencies #20, #22
+- [S2.5 · Implement local storage and reset functionality](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/24) · Stories #4, #13 · Dependencies #21, #23
+
+## [Sprint 3 — Best Ore calculator](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/3)
+
+Select an ore and match floor rankings and drone advice against reference cases.
+
+- [S3.1 · Implement floor and world calculations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/25) · Stories #5 · Dependencies #19, #20
+- [S3.2 · Implement portal and ore modifiers](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/26) · Stories #5 · Dependencies #25
+- [S3.3 · Implement ore efficiency calculations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/27) · Stories #5, #6 · Dependencies #25, #26
+- [S3.4 · Implement drone recommendations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/28) · Stories #7 · Dependencies #27
+- [S3.5 · Build Best Ore results and comparison interface](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/29) · Stories #5, #6, #7 · Dependencies #28, #23
+- [S3.6 · Verify Best Ore spreadsheet parity](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/30) · Stories #5, #6, #7 · Dependencies #29
+
+## [Sprint 4 — Best Veins calculator](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/4)
+
+Compare eligible vein floors and explain a setup matching reference cases.
+
+- [S4.1 · Implement vein eligibility and world restrictions](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/31) · Stories #8 · Dependencies #25
+- [S4.2 · Implement vein spawn and income modifiers](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/32) · Stories #8 · Dependencies #31
+- [S4.3 · Implement vein efficiency calculations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/33) · Stories #8, #9 · Dependencies #32
+- [S4.4 · Implement Void Drone comparisons](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/34) · Stories #7, #9 · Dependencies #33, #28
+- [S4.5 · Build Best Veins results and comparison interface](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/35) · Stories #8, #9 · Dependencies #34
+- [S4.6 · Verify Best Veins spreadsheet parity](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/36) · Stories #8, #9, #7 · Dependencies #35
+
+## [Sprint 5 — Dashboard, quality and release preparation](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/5)
+
+Demonstrate both calculators on desktop and mobile with passing compatibility checks and a tested deployment guide.
+
+- [S5.1 · Build the dashboard and recommendation summaries](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/37) · Stories #11 · Dependencies #30, #36
+- [S5.2 · Implement calculation explanations and contextual help](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/38) · Stories #10 · Dependencies #37
+- [S5.3 · Complete responsive design and accessibility checks](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/39) · Stories #12 · Dependencies #38
+- [S5.4 · Complete regression and spreadsheet compatibility testing](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/40) · Stories #1, #13 · Dependencies #39
+- [S5.5 · Verify Docker configuration and hosting readiness](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/41) · Stories #14 · Dependencies #16, #40
+- [S5.6 · Complete documentation, credits and release checklist](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/42) · Stories #14 · Dependencies #41

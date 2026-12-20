@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Iom.Core/Iom.Core.csproj" />
+    <Project Path="src/Iom.Web/Iom.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Iom.Tests/Iom.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,9 @@
+**
+!src/
+!src/**
+!nginx.conf
+**/bin/
+**/obj/
+**/.env*
+**/*.pem
+**/*.pfx
