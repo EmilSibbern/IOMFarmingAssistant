@@ -21,6 +21,7 @@ Follow tasks in order. Story milestones indicate final acceptance. No estimates 
 - [US14 · Run and maintain the application](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/14)
 - [US15 · Choose how farming numbers are displayed](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/43)
 - [US16 · Choose the best fishing upgrade](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/47)
+- [US17 · Track legendary fishing progression](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/52)
 
 ## [Sprint 1 — Foundation and spreadsheet analysis](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/1)
 
@@ -105,3 +106,15 @@ Choose the next fishing upgrade, check dock and gem requirements, verify sheet e
 - [S7.2 · Connect manual and imported fishing stats](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/49) · Story #47 · Dependencies #48
 - [S7.3 · Show fishing rankings and Overview](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/50) · Story #47 · Dependencies #49
 - [S7.4 · Verify and document Optimal Fishing](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/51) · Story #47 · Dependencies #50
+
+## [Sprint 8 — Legendary Fishing](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/8)
+
+Compare both tribute tiers and cards across 11 docks. Verify shared manual and imported progress, gem totals, responsive layouts, regression tests and Docker.
+
+**Acceptance passed.** All 109 Release tests passed. Checked 121 prices and amounts against the sheet, both tiers of rewards and 33 card bonuses. Compose validation, Docker build and Chrome checks passed at 320, 390, 1024 and 1440 pixels. See [legendary progress](CALCULATIONS.md#legendary-fishing).
+
+- [S8.1 · Extract legendary fish, tribute costs and rewards](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/53) · Story #52 · Dependencies #51
+- [S8.2 · Integrate legendary fishing with player profiles](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/54) · Story #52 · Dependencies #53
+- [S8.3 · Build the Legendary Fishing category and filters](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/55) · Story #52 · Dependencies #54
+- [S8.4 · Add progress summaries and remaining gem calculations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/56) · Story #52 · Dependencies #55
+- [S8.5 · Verify spreadsheet accuracy, responsiveness and documentation](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/57) · Story #52 · Dependencies #56

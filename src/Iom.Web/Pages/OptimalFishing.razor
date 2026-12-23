@@ -73,6 +73,7 @@ else
     var gems = section == Sections[2];
     @if (gems)
     {
+        <a href="legendary-fishing">View legendary tributes and rewards →</a>
         <h2><DisplayValue Value="@result.Docks.Sum(d => d.Total - d.Spent)" /> gems remaining</h2>
         <p><DisplayValue Value="@result.Docks.Sum(d => d.Spent)" /> spent of <DisplayValue Value="@result.Docks.Sum(d => d.Total)" /> · Four regular gilds, one legendary gild and two tributes per dock.</p>
     }

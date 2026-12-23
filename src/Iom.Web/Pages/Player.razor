@@ -44,6 +44,11 @@ else
     {
         <p>These manual bonuses are not separate export fields. Copy to manual to enter them.</p>
     }
+    @if (group == "Legendary Fishing")
+    {
+        <p>These values also update Optimal Fishing. Blank entries count as zero.</p>
+        <a href="legendary-fishing">Back to Legendary Fishing →</a>
+    }
     @if (group == "Fishing cards")
     {
         <p>Cards · 0 none, 1 base, 2 gilded, 3 polychrome, 4 infernal. Tributes · 0 uncaught, 1 caught, 2 first, 3 second.</p>
@@ -52,7 +57,7 @@ else
     {
         <p>These totals override calculated values. Clear them when changing levels on a manual copy.</p>
     }
-    @if (group.StartsWith("Fishing") && !Store.Data.UseImport)
+    @if ((group.StartsWith("Fishing") || group == "Legendary Fishing") && !Store.Data.UseImport)
     {
         <button class="primary" disabled="@(errors.Count > 0)" @onclick="Save">Save all changes</button>
     }
@@ -66,7 +71,18 @@ else
             <label @key="field.Id">
                 @field.Label
                 <span class="control">
-                    @if (field.Kind == StatKind.Flag)
+                    @if (field.Key.StartsWith("fishing_legendary_"))
+                    {
+                        var choices = field.Key.Contains("tribute") ? TributeStages : CardStages;
+                        <select disabled="@Store.Data.UseImport" value="@StageValue(field)" @onchange="e => Edit(field, e)">
+                            <option value="">Unknown</option>
+                            @for (var index = 0; index < choices.Length; index++)
+                            {
+                                <option value="@index">@choices[index]</option>
+                            }
+                        </select>
+                    }
+                    else if (field.Kind == StatKind.Flag)
                     {
                         <select disabled="@Store.Data.UseImport" value="@Value(field)" @onchange="e => Edit(field, e)">
                             <option value="">Unknown</option>
@@ -130,7 +146,7 @@ else
 <NavigationLock ConfirmExternalNavigation="@dirty" OnBeforeInternalNavigation="Guard" />
 
 @code {
-    private readonly string[] groups = ["Progress", "Ore & floors", "Portals", "Veins", "Fishing", "Fishing enhancements", "Fishing cards", "Fishing bonuses", "Fishing totals", "Drones", "Crafting", "Bombs"];
+    private readonly string[] groups = ["Progress", "Ore & floors", "Portals", "Veins", "Fishing", "Fishing enhancements", "Fishing cards", "Legendary Fishing", "Fishing bonuses", "Fishing totals", "Drones", "Crafting", "Bombs"];
     private string group = "Progress";
     private string search = "";
     private string? message;
@@ -140,7 +156,7 @@ else
     private readonly Dictionary<string, string> errors = [];
 
     private IEnumerable<Stat> Visible => (Store.Data.UseImport ? Stats.ExportFields : Stats.Fields).Where(s => Store.Data.UseImport || s.Key != "void_portal_multi").Where(s => string.IsNullOrWhiteSpace(search)
-        ? s.Group == group
+        ? group == "Legendary Fishing" ? s.Key.StartsWith("fishing_legendary_") : s.Group == group
         : s.Label.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase)
           || s.Key.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
 
@@ -148,9 +164,15 @@ else
 
     protected override void OnInitialized()
     {
-        if (Category == "Fishing") group = Category;
+        if (Category is "Fishing" or "Legendary Fishing") group = Category;
         Discard();
     }
+
+    private static readonly string[] TributeStages = ["Uncaught", "Caught", "Tribute I", "Tribute II"];
+    private static readonly string[] CardStages = ["None", "Base", "Gilded", "Polychrome", "Infernal"];
+
+    private string StageValue(Stat field) => Value(field) is { Length: > 0 } value
+        ? double.Parse(value, System.Globalization.CultureInfo.InvariantCulture).ToString("0") : "";
 
     private string Value(Stat field) => (Store.Data.UseImport ? Store.Data.Imported! : draft).GetValueOrDefault(field.Id, "");
 
@@ -213,7 +235,7 @@ else
         else if (confirm == "copy")
             await Store.Save(Store.Data with { Manual = new(Store.Data.Imported!), UseImport = false });
         Discard();
-        group = "Progress";
+        group = Category == "Legendary Fishing" ? Category : "Progress";
         search = "";
     }
 }

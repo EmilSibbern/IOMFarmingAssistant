@@ -13,6 +13,12 @@ Import EXPORTSTATS or open **My stats → Fishing**. Enter upgrade levels, then 
 
 See [calculation assumptions](CALCULATIONS.md#optimal-fishing) and [supported fishing fields](IMPORT.md#fishing).
 
+## Legendary Fishing
+
+Open [Legendary Fishing](http://localhost:5080/legendary-fishing) from Overview or the main navigation. Search for a fish or dock and combine the dock and status filters. Filters leave the overall totals unchanged. Each fish lists both tribute costs and rewards, the card bonuses and the gilding price.
+
+Choose **Edit legendary progress** to set the catch and tribute stage and card tier for each dock. Save changes before returning. Imports stay read-only until copied to manual. Both fishing pages read the same fields, so no profile migration is needed. See [legendary progress](CALCULATIONS.md#legendary-fishing).
+
 ## Display settings
 
 Open the sliders button in the header to change number notation and choose 0–3 decimal places. The preview and calculated values update immediately. Hover over a result to see the underlying value. For example, the starter Tin rate of 23,040 per hour displays as follows with two decimal places.

@@ -128,3 +128,11 @@ Source [Obefish](https://docs.google.com/spreadsheets/d/18_K3KlY_ewqjb26oirX8qVd
 - Rank eligible gains by (fractional growth per hour)^1.5 divided by the absolute natural logarithm of hours. The constant 100,000 in BB cancels in comparisons. At exactly one hour a positive gain gets first priority. Boats and zero gains remain visible below positive upgrades.
 - Each dock has four regular gilds, one legendary gild and two tributes. The full cost is 15,171,500 gems. Enhancement and skill spending are excluded.
 - Reference rows 3–5 give rod 10 fish, 20% growth, 8h 20m, drone 12 fish, 30%, 17h, boat 15 fish, 61h 15m. FishingTests checks these cases and exercises every price entry. Advanced combinations have not all been compared to live sheet results.
+
+## Legendary Fishing
+
+The [Legendary Fishing worksheet](https://docs.google.com/spreadsheets/d/18_K3KlY_ewqjb26oirX8qVdWVPhGBC-qVrUdKQ1KedE/edit) supplies the costs and bonuses in B3:Y30. The sheet uses icons for resources. Names were checked against the [game data reference](https://github.com/andreivoinea/aiom/blob/HEAD/packages/data/src/fishing/fishing.ts) and [Obelisk Guide](https://obeliskguide.com/wiki). Search accepts Solarys and Melting Gobbous alongside Solaris and Melting Gibbous.
+
+- Each dock has four goals, one catch, two tributes and one legendary gild. The catch and tribute stage comes from fishing_legendary_tribute_levels_array. A card level of 2 or higher in fishing_legendary_card_levels_array counts as gilded. Missing entries count as zero. Card and catch progress are independent.
+- Remaining gems sum unpaid tributes and legendary gilds, starting at 14,891,000. Optimal Fishing includes another 280,500 in regular gilds. Costs show full requirements without subtracting inventory.
+- The sheet lists base, gilded and polychrome bonuses. Infernal ownership is tracked without extrapolating an additional bonus. Sheet suffix q is displayed as Qa in Gaming notation.

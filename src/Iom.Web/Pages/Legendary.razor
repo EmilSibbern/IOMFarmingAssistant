@@ -1,0 +1,121 @@
+@page "/legendary-fishing"
+
+<PageTitle>Legendary Fishing · IOM Farming Assistant</PageTitle>
+<div class="eyebrow">Fishing collection</div>
+<h1>Legendary Fishing</h1>
+<div class="actions">
+    <a class="btn primary" href="stats?category=Legendary%20Fishing">Edit legendary progress</a>
+    <a href="fishing">Optimal Fishing →</a>
+</div>
+<article class="fish-summary legend-summary">
+    <div class="fish-numbers">
+        <div>Fish caught<strong>@progress.Caught / 11</strong></div>
+        <div>Tributes<strong>@progress.Tributes / 22</strong></div>
+        <div>Cards gilded<strong>@progress.Gilded / 11</strong></div>
+        <div>Gems remaining<strong><DisplayValue Value="progress.Remaining" /></strong></div>
+    </div>
+    <progress value="@progress.Completed" max="@progress.Goals" aria-label="Legendary progress"></progress>
+    <span>@progress.Completed of @progress.Goals goals · One catch, two tributes and one gild per dock.</span>
+    @if (progress.Missing > 0)
+    {
+        <p>@progress.Missing missing card or tribute entries count as zero. Regular gilds are excluded.</p>
+    }
+</article>
+<section class="legend-filters" aria-label="Filter legendary fish">
+    <label>Dock
+        <select @bind="dock">
+            <option value="">All docks</option>
+            @foreach (var name in Fishing.Names)
+            {
+                <option>@name</option>
+            }
+        </select>
+    </label>
+    <label>Status
+        <select @bind="status">
+            <option>All statuses</option>
+            <option>Uncaught</option>
+            <option>Caught</option>
+            <option>Tributes left</option>
+            <option>Needs gilding</option>
+            <option>Complete</option>
+        </select>
+    </label>
+    <label>Search
+        <input type="search" placeholder="Fish or dock name" @bind="query" @bind:event="oninput" />
+    </label>
+    <button @onclick="Reset">Reset filters</button>
+</section>
+@{
+    var visible = progress.Entries.Where(x => x.Matches(dock, status, query)).ToArray();
+}
+<p role="status">@(visible.Length == 0 ? "No matching fish. Try another dock or reset the filters." : $"Showing {visible.Length} of 11 fish")</p>
+@foreach (var entry in visible)
+{
+    var fish = entry.Fish;
+    <article class="legend-entry" @key="entry.Index">
+        <div class="legend-heading">
+            <div>
+                <div class="eyebrow">@(entry.Index + 1) · @entry.Dock</div>
+                <h2>@fish.Name</h2>
+            </div>
+            <div>
+                <b>@(entry.Complete ? "Complete" : entry.Caught ? "Caught" : "Uncaught")</b>
+                <div><DisplayValue Value="entry.Remaining" /> gems left</div>
+            </div>
+        </div>
+        <div class="legend-columns">
+            @for (var tier = 1; tier <= 2; tier++)
+            {
+                var tribute = tier == 1 ? fish.First : fish.Second;
+                <section>
+                    <h3>Tribute @(tier == 1 ? "I" : "II")</h3>
+                    <b>@(entry.Tributes >= tier ? "✓ Completed" : entry.Stage < tier ? tier == 1 ? "Catch first" : "Requires Tribute I" : "Next tribute")</b>
+                    <dl>
+                        @foreach (var item in tribute.Resources)
+                        {
+                            <dt>@item.Name</dt>
+                            <dd><DisplayValue Value="item.Amount" /></dd>
+                        }
+                        <dt>Gems</dt><dd><DisplayValue Value="tribute.Gems" /></dd>
+                    </dl>
+                    <div class="eyebrow">Rewards</div>
+                    <ul>
+                        @foreach (var reward in tribute.Rewards)
+                        {
+                            <li>@reward</li>
+                        }
+                    </ul>
+                </section>
+            }
+            <section>
+                <h3>Card bonuses</h3>
+                <b>@CardNames[entry.Card]</b>
+                @for (var level = 1; level <= 3; level++)
+                {
+                    <div class="legend-bonus">
+                        <span>@CardNames[level] @(entry.Card >= level ? "✓" : "")</span>
+                        <div>@fish.Bonuses[level - 1]</div>
+                    </div>
+                }
+                <p>@(entry.Gilded ? "Gilded for" : "Gilding cost") <DisplayValue Value="fish.GildCost" /> gems</p>
+            </section>
+        </div>
+    </article>
+}
+
+@code {
+    private static readonly string[] CardNames = ["No card", "Base", "Gilded", "Polychrome", "Infernal"];
+    private LegendaryFishing progress = null!;
+    private string dock = "";
+    private string status = "All statuses";
+    private string query = "";
+
+    protected override void OnInitialized() => progress = new LegendaryFishing(Store.Data.Active);
+
+    private void Reset()
+    {
+        query = dock = "";
+        status = "All statuses";
+    }
+}

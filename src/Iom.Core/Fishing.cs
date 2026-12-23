@@ -27,8 +27,6 @@ public class Fishing
         ["Lake", "Desert", "Tundra", "Ocean", "Nuclear", "Abyss", "Cave", "Volcano", "Sky", "Solaris", "Galaxy"];
 
     private static readonly int[] BaseTicks = [5, 8, 12, 16, 22, 30, 40, 50, 60, 70, 80];
-    private static readonly int[] First = [25, 50, 80, 100, 150, 175, 225, 266, 275, 650, 850];
-    private static readonly int[] Second = [125, 150, 300, 400, 500, 750, 1100, 1260, 1380, 1650, 2450];
     private static readonly int[] Boat = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5, 5];
     private static readonly int[] TierTwo = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5];
     private static readonly int[] Ratings =
@@ -39,6 +37,7 @@ public class Fishing
         774930, 376390, 639870, 1090000, 1850000, 898180, 1530000, 2600000, 4410000
     ];
 
+    public LegendaryFishing Legendary { get; }
     public FishingDock[] Docks { get; }
     public FishingUpgrade[] Options { get; }
     public FishingUpgrade? Best => Options.FirstOrDefault(x => x.Growth > 0);
@@ -53,7 +52,8 @@ public class Fishing
         int Level(string key, int index) => (int)Read($"{key}_array[{index}]");
         int Enhance(int i) => Level("enhance", i);
         int Card(int i) => Level("regular_card", i);
-        int Tribute(int i) => Level("legendary_tribute_levels", i);
+        Legendary = new LegendaryFishing(stats);
+        int Tribute(int i) => Legendary.Entries[i].Stage;
         var levels = Enumerable.Range(0, 18).Select(i => Level("upgrades", i)).ToArray();
         Missing = Enumerable.Range(0, 18).Count(i => !stats.ContainsKey($"fishing_upgrades_array[{i}]"));
         Unlocked = 1 + levels[2] + (levels[2] == 5 ? levels[12] : 0);
@@ -73,19 +73,19 @@ public class Fishing
 
             for (var j = 0; j < 4; j++)
                 Add(1000 * (i + 1) + 250 * j, Card(4 * i + j) >= 2);
-            Add(30000 * (i + 1), Level("legendary_card_levels", i) >= 2);
-            Add(1000 * First[i], Tribute(i) >= 2);
-            Add(1000 * Second[i], Tribute(i) >= 3);
+            var entry = Legendary.Entries[i];
+            spent += entry.Total - entry.Remaining;
+            total += entry.Total;
             return new(Names[i], (int)(ticks * (Tribute(5) >= 2 ? .9 : 1)), spent, total);
         }
 
         Docks = Enumerable.Range(0, Names.Length).Select(CalculateDock).ToArray();
-        int Legendary(int i) => Level("legendary_card_levels", i);
-        var legendaryCount = Enumerable.Range(0, 11).Count(i => Legendary(i) > 0);
-        var cards = Enumerable.Range(0, 44).Sum(Card) + Enumerable.Range(0, 11).Sum(Legendary);
+        int CardLevel(int i) => Legendary.Entries[i].Card;
+        var legendaryCount = Enumerable.Range(0, 11).Count(i => CardLevel(i) > 0);
+        var cards = Enumerable.Range(0, 44).Sum(Card) + Enumerable.Range(0, 11).Sum(CardLevel);
         var gate = Read("gate") * legendaryCount;
-        var tethys = Legendary(0) >= 2 ? 1 + .0005 * Read("tethys") : 1;
-        var ares = Legendary(10) > 0 ? Read("ares") : 0;
+        var tethys = CardLevel(0) >= 2 ? 1 + .0005 * Read("tethys") : 1;
+        var ares = CardLevel(10) > 0 ? Read("ares") : 0;
         var rodCard = Read("rod_card") switch
         {
             1 => 1.02,
