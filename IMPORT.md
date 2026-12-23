@@ -91,3 +91,9 @@ Read zero-based fishing_upgrades_array (18 levels), fishing_enhance_array (15), 
 The fishing_ prefix also applies to rod_power, drone_power, drone_multiplier, drone_capacity, income_multi, tier2_dock_multi, tick_reduction_seconds, double_tick_chance, triple_tick_chance, 5x_tick_chance, shiny_chance, shiny_multi, super_shiny_chance and super_shiny_multi. Chances are percentage points. Tick duration is 60 seconds minus the reported reduction. A duration of 20 seconds or less implies the 3× boost for the next tick upgrade.
 
 Missing arrays default to zero. Missing totals derive from levels and optional manual bonuses. Skill levels and the poly bundle are manual when absent from the mapped export. See the [public field reference](https://github.com/andreivoinea/aiom/blob/HEAD/packages/data/src/stats/export-stats.ts).
+
+## Import review
+
+An expired Golden Steak timer (item_uptime_array at zero-based index 25) can be negative in EXPORTSTATS. Finite negative timer values become zero on import. Manual inputs and saved profile validation still require nonnegative values.
+
+Review shows warnings for invalid optional fields and omits those fields from the replacement profile. Valid neighboring array entries are retained. Missing or null entries remain blank. Malformed JSON, duplicate recognized fields, invalid supplied worlds_unlocked, current_floor or game_speed_multi values, or a payload without usable stats block the import. The strict Parse method rejects invalid optional fields when no warning screen is available. Nothing is saved until the user applies the preview.

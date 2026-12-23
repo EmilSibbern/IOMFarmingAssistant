@@ -5,6 +5,10 @@ Choose an ore and a vein on **Overview** to see the recommended floors, hourly y
 
 The app shares the selected targets, World 4 switches and imported Veinmorpher adjustments between pages. Reloading resets those temporary choices. Saved profiles stay in this browser. Expand **Missing stats** to see which defaults affect the estimate. On a calculator, open **How the recommendation works** for the contributing rates and multipliers.
 
+## Navigation
+
+**Mining** contains Best Ore and Best Veins. **Fishing** contains Optimal Fishing, Legendary Fishing and Fish Farming Cards. Select a category or focus it and press Enter, then Tab to a calculator. Escape or clicking outside closes the dropdown. Direct URLs and Overview shortcuts still work.
+
 ## Optimal Fishing
 
 Open [Optimal Fishing](http://localhost:5080/fishing) from Overview or the main navigation. Select the dock you farm to evaluate tier 2 power and polychrome gains. Each row identifies the dock and fish slot that pays for the next level. **Docks** shows the next boat unlock. **Gems & progress** tracks gilds and tributes independently of fish costs.
@@ -60,13 +64,13 @@ A warning indicates when bomb damage cannot reliably clear a floor in one hit. R
 ## Player setup
 
 1. Open **Import** and paste the JSON from the game's Stats screen or EXPORTSTATS. **Try sample** provides a synthetic profile.
-2. Select **Review import**. Check recognized and missing values before applying. Each import replaces the previous imported snapshot. Missing fields remain blank. Unrecognized fields are ignored.
+2. Select **Review import**. Check recognized, skipped and missing values before applying. Invalid optional fields are listed with a warning and left blank. Cancel to keep the previous import. Each import replaces the previous imported snapshot. Missing fields remain blank. Unrecognized fields are ignored.
 3. In **My stats**, switch between Manual and Imported. To edit an imported profile, choose **Copy to manual** and confirm replacement of your manual values. You can also start in Manual without an export.
 4. Choose a category or search by name or export key. Enter percentages in percentage points, for example 25 for 25%. Select **Save changes** and reload to verify. **Reset all stats** requires confirmation and clears both profiles.
 
 The game export stays in browser memory during review. Only recognized values, manual edits and the selected mode persist in local storage under `iom.player` (schema 1). Profiles are local to the browser and site origin. Anyone using that browser profile can see them. A read failure protects existing storage until an explicit reset. Write failures leave changes in memory for the session.
 
-See the [export field index](IMPORT.md). The importer accepts JSON objects up to two million characters. It stores raw percentage points for later calculations. The two steak fields share one timer. Research accepts a count or a list of enabled flags. Manual-only controls include World 4 speed reduction, six portal bonuses and both Veinmorpher chances. Tests use synthetic inputs derived from the workbook. Compatibility with an unmodified live game export remains unverified.
+See the [export field index](IMPORT.md). The importer accepts JSON objects up to two million characters. It stores raw percentage points for later calculations. Expired Golden Steak timers import as zero. Research accepts a count or a list of enabled flags. Manual-only controls include World 4 speed reduction, six portal bonuses and both Veinmorpher chances. Tests use synthetic inputs derived from the workbook. A live export also passed local import and reload checks. No player export is stored in this repository.
 See the [sprint plan](SPRINTPLAN.md) and [calculation map and reference examples](CALCULATIONS.md).
 
 ## Local preview

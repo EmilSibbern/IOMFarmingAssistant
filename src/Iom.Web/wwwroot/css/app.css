@@ -17,9 +17,64 @@ header { background: #0d111eed; border-bottom: 1px solid var(--line); }
 .bar, .section, footer, .reading { justify-content: space-between; }
 .brand { color: white; font-weight: 800; font-size: 19px; gap: 7px; letter-spacing: -.5px; }
 .brand span { font-weight: 500; color: #ced5e8; }
-nav { gap: 26px; }
-nav a { padding: 25px 4px; color: var(--muted); border-bottom: 3px solid transparent; }
-nav a.active { color: white; border-color: #9c80ff; }
+nav { gap: 18px; }
+nav > a, .nav-group button {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: 0 4px;
+    color: var(--muted);
+    font-size: inherit;
+    white-space: nowrap;
+}
+.nav-group button::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    margin-left: 9px;
+}
+nav > a.active, .nav-group:has(a.active) button { color: white; border-bottom-color: #9c80ff; }
+.nav-group:has(:popover-open) button { color: var(--mint); }
+.nav-group:has(:popover-open) button::after { transform: translateY(2px) rotate(225deg); }
+.nav-links {
+    position: fixed;
+    inset: 68px 0 auto;
+    margin: 0 auto;
+    width: min(224px, 92vw);
+    padding: 8px;
+    background: #141b2a;
+    border: 1px solid #495575;
+    border-radius: 14px;
+    box-shadow: 0 16px 40px #0009;
+}
+.nav-links a {
+    display: block;
+    padding: 12px;
+    border-radius: 8px;
+    color: #d7dff0;
+    font-size: 1rem;
+}
+.nav-links a:hover, .nav-links a:focus-visible { background: #252f46; }
+.nav-links a.active { color: white; background: #423475; }
+@supports (top: anchor(bottom)) {
+    .nav-group button[popovertarget="mining-links"] { anchor-name: --mining; }
+    .nav-group button[popovertarget="fishing-links"] { anchor-name: --fishing; }
+    #mining-links { position-anchor: --mining; }
+    #fishing-links { position-anchor: --fishing; }
+    .nav-links {
+        top: calc(anchor(bottom) + 4px);
+        left: clamp(4vw, calc(anchor(center) - 112px), calc(96vw - 224px));
+        right: auto;
+        margin: 0;
+    }
+}
 .badge { color: var(--mint); background: #103031; border: 1px solid #20534f; border-radius: 30px; padding: 5px 13px; font-size: .83rem; }
 .badge::before { content: "●"; margin-right: 7px; font-size: .72em; }
 a, summary { color: #c1aeff; text-decoration: none; font-weight: 600; cursor: pointer; }
@@ -72,9 +127,6 @@ textarea { min-height: 190px; resize: vertical; font: 1rem/1.5 monospace; }
 .loading-progress-text { margin: auto; }
 .loading-progress-text::before { content: "Loading Farming Assistant…"; }
 @media (max-width: 800px) {
-    .bar { flex-wrap: wrap; padding-top: 14px; gap: 6px; }
-    nav { order: 3; width: 100%; justify-content: space-between; }
-    nav a { padding-block: 15px; }
     .brand { font-size: 16px; }
     main { padding-block: 26px; }
     .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -121,13 +173,11 @@ tbody tr:first-child { background: #173135; color: var(--mint); font-weight: bol
 progress { accent-color: var(--mint); margin-right: 10px; height: 10px; width: 45%; }
 .more { margin-top: 12px; }
 @media (max-width: 880px) {
-    nav { gap: 10px; }
     th, td { padding: 12px 8px; }
     progress { display: none; }
 }
 @media (max-width: 560px) {
-    table, nav { font-size: .84rem; }
-    nav { gap: 3px; }
+    table { font-size: .84rem; }
     .ore-tools label:first-child { max-width: none; }
     .drone-grid { gap: 8px; }
     .drone-grid button { padding: 12px; }
@@ -141,14 +191,7 @@ progress { accent-color: var(--mint); margin-right: 10px; height: 10px; width: 4
 .vein-rates th { max-width: 18rem; }
 .vein-bombs { margin-top: 20px; }
 .vein-bombs input { padding: 0; accent-color: var(--mint); }
-@media (max-width: 960px) {
-    .bar { flex-wrap: wrap; padding-top: 14px; gap: 6px; }
-    nav { order: 3; width: 100%; justify-content: space-between; }
-    nav a { padding-block: 15px; }
-}
 @media (max-width: 520px) {
-    nav { flex-wrap: wrap; gap: 2px; font-size: .79rem; }
-    nav a { padding-inline: 1px; }
     .vein-rates th { max-width: 6rem; }
 }
 
@@ -182,7 +225,6 @@ input::placeholder, textarea::placeholder { color: #a7b3cd; }
     .hero { background-image: linear-gradient(90deg, #141329fa, #17132cd9), url(/mine.svg); }
 }
 @media (max-width: 420px) {
-    nav { font-size: .82rem; }
     .brand { min-height: 44px; }
     .actions { row-gap: 12px; }
     .ore-hero > div { max-width: 100%; overflow-wrap: anywhere; }
@@ -231,17 +273,6 @@ td data { overflow-wrap: normal; }
 .fish-numbers { display: flex; flex-wrap: wrap; gap: 18px 10%; }
 .fish-numbers strong { color: var(--mint); font-size: clamp(1.25rem, 3vw, 2rem); }
 .fish-tabs button[aria-pressed=true] { border-color: #bdaaff; background: #483781; }
-@media (min-width: 961px) {
-    nav { gap: 12px; }
-}
-@media (max-width: 1100px) {
-    .bar { flex-wrap: wrap; }
-    nav { order: 3; width: 100%; justify-content: space-between; flex-wrap: wrap; }
-    nav a { padding-block: 12px; }
-}
-@media (max-width: 600px) {
-    nav { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
-}
 
 .legend-summary { background: linear-gradient(120deg, #332651, #141b2a 88%); }
 .legend-summary .fish-numbers { justify-content: space-between; gap: 18px; }
@@ -258,18 +289,12 @@ td data { overflow-wrap: normal; }
 .legend-columns dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .legend-columns ul { margin: 6px 0 0; padding-left: 18px; }
 .legend-bonus { margin-top: 12px; }
-@media (min-width: 1101px) {
-    .bar { flex-wrap: wrap; padding-top: 12px; }
-    nav { order: 3; width: 100%; justify-content: space-between; }
-    nav a { padding-block: 10px; }
-}
 @media (max-width: 850px) {
     .legend-filters, .legend-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .legend-columns section:last-child { grid-column: 1 / -1; }
     .legend-columns { row-gap: 0; }
 }
 @media (max-width: 600px) {
-    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
     .legend-columns { grid-template-columns: minmax(0, 1fr); }
     .legend-filters { gap: 12px; }
     .legend-filters label:nth-child(3), .legend-filters button { grid-column: 1 / -1; }
@@ -290,4 +315,27 @@ td data { overflow-wrap: normal; }
 @media (max-width: 600px) {
     .card-summary .fish-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .card-rates th:first-child { position: sticky; left: 0; background: #162238; width: 124px; }
+}
+
+.import-warning {
+    padding: 16px;
+    margin-block: 16px;
+    border: 1px solid #aa8046;
+    border-radius: 12px;
+    background: #30251d;
+    color: #ffe1af;
+}
+.import-warning ul { margin-bottom: 0; padding-left: 20px; }
+@media (max-width: 1050px) {
+    .bar { flex-wrap: wrap; padding-top: 12px; gap: 6px; }
+    nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; }
+    nav > a, .nav-group button { min-height: 48px; }
+    @supports not (top: anchor(bottom)) {
+        .nav-links { top: 114px; }
+    }
+}
+@media (max-width: 520px) {
+    nav { font-size: .82rem; gap: 2px; flex-wrap: wrap; }
+    nav > a, .nav-group button { padding-inline: 1px; }
+    .nav-group button::after { width: 5px; height: 5px; margin-left: 5px; }
 }

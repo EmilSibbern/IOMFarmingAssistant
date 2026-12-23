@@ -16,11 +16,21 @@
         </a>
         <nav aria-label="Primary">
             <NavLink href="/" Match="NavLinkMatch.All">Overview</NavLink>
-            <NavLink href="ore">Best Ore</NavLink>
-            <NavLink href="veins">Best Veins</NavLink>
-            <NavLink href="fishing">Optimal Fishing</NavLink>
-            <NavLink href="legendary-fishing">Legendary Fishing</NavLink>
-            <NavLink href="fish-farming-cards">Fish Farming Cards</NavLink>
+            <div class="nav-group">
+                <button popovertarget="mining-links">Mining</button>
+                <div id="mining-links" class="nav-links" popover="auto">
+                    <NavLink href="ore">Best Ore</NavLink>
+                    <NavLink href="veins">Best Veins</NavLink>
+                </div>
+            </div>
+            <div class="nav-group">
+                <button popovertarget="fishing-links">Fishing</button>
+                <div id="fishing-links" class="nav-links" popover="auto">
+                    <NavLink href="fishing">Optimal Fishing</NavLink>
+                    <NavLink href="legendary-fishing">Legendary Fishing</NavLink>
+                    <NavLink href="fish-farming-cards">Fish Farming Cards</NavLink>
+                </div>
+            </div>
             <NavLink href="stats">My stats</NavLink>
             <NavLink href="import">Import</NavLink>
         </nav>

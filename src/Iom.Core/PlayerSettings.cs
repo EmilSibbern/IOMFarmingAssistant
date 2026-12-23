@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -55,9 +56,16 @@ public record PlayerSettings
 [JsonSerializable(typeof(PlayerSettings))]
 internal partial class SettingsContext : JsonSerializerContext;
 
+public record ImportPreview(Dictionary<string, string> Values, IReadOnlyList<string> Warnings);
+
 public static class StatsImport
 {
-    public static Dictionary<string, string> Parse(string json)
+    // Callers without a review screen must never silently discard invalid fields.
+    public static Dictionary<string, string> Parse(string json) => ReadExport(json, false).Values;
+
+    public static ImportPreview Review(string json) => ReadExport(json, true);
+
+    private static ImportPreview ReadExport(string json, bool allowWarnings)
     {
         if (json.Length > 2_000_000)
             throw new FormatException("Export exceeds the 2 million character limit.");
@@ -67,53 +75,78 @@ public static class StatsImport
             throw new FormatException("Paste a JSON object from EXPORTSTATS.");
 
         var result = new Dictionary<string, string>();
-        Read(doc.RootElement, result);
-        if (result.Count == 0 || result.Keys.All(k => k == "version"))
-            throw new FormatException("No player stats found. Check that you copied the game export.");
+        var warnings = new List<string>();
+        var seen = new HashSet<string>();
+        Read(doc.RootElement);
+        if (result.Keys.All(k => k == "version"))
+            throw new FormatException("No valid player stats found. Check that you copied the game export.");
 
-        return result;
-    }
+        return new ImportPreview(result, warnings);
 
-    private static void Read(JsonElement obj, Dictionary<string, string> result)
-    {
-        foreach (var property in obj.EnumerateObject())
+        void Read(JsonElement obj)
         {
-            var fields = Stats.ExportFields.Where(s => s.Key.Equals(property.Name, StringComparison.OrdinalIgnoreCase));
-            if (property.Value.ValueKind == JsonValueKind.Object && !fields.Any())
+            foreach (var property in obj.EnumerateObject())
             {
-                Read(property.Value, result);
-                continue;
-            }
-
-            foreach (var field in fields)
-            {
-                var value = property.Value;
-                if (value.ValueKind == JsonValueKind.Null) continue;
-                if (field.Index is int index)
+                var fields = Stats.ExportFields.Where(s => s.Key.Equals(property.Name, StringComparison.OrdinalIgnoreCase));
+                if (property.Value.ValueKind == JsonValueKind.Object && !fields.Any())
                 {
-                    if (value.ValueKind != JsonValueKind.Array)
-                        throw new FormatException($"{field.Label} requires a list.");
-                    if (value.GetArrayLength() <= index) continue;
-                    value = value[index];
+                    Read(property.Value);
+                    continue;
                 }
 
-                if (value.ValueKind == JsonValueKind.Null) continue;
-                string text;
-                if (value.ValueKind == JsonValueKind.Array && field.Key is "vein_researched_array" or "vein_2x_spawn_array")
-                    text = value.EnumerateArray().Count(Enabled).ToString();
-                else if (field.Kind == StatKind.Flag)
-                    text = Enabled(value) ? "1" : "0";
-                else if (value.ValueKind is JsonValueKind.Number or JsonValueKind.String)
-                    text = value.ToString().Trim();
-                else
-                    throw new FormatException($"Invalid value for {field.Label}.");
+                foreach (var field in fields)
+                {
+                    var value = property.Value;
+                    if (value.ValueKind == JsonValueKind.Null) continue;
+                    if (!seen.Add(field.Id))
+                        throw new FormatException($"Duplicate field — {field.Label}.");
 
-                if (field.Validate(text) is string error)
-                    throw new FormatException($"{field.Label} — {error}");
-                if (!result.TryAdd(field.Id, text))
-                    throw new FormatException($"Duplicate field — {field.Label}.");
+                    try
+                    {
+                        if (field.Index is int index)
+                        {
+                            if (value.ValueKind != JsonValueKind.Array)
+                                throw new FormatException("Expected a list.");
+                            if (value.GetArrayLength() <= index) continue;
+                            value = value[index];
+                        }
+
+                        if (value.ValueKind == JsonValueKind.Null) continue;
+                        result.Add(field.Id, ConvertValue(field, value));
+                    }
+                    catch (FormatException ex)
+                    {
+                        var message = $"{field.Label} — {ex.Message}";
+                        if (!allowWarnings || field.Key is "worlds_unlocked" or "current_floor" or "game_speed_multi")
+                            throw new FormatException(message);
+                        warnings.Add(message);
+                    }
+                }
             }
         }
+    }
+
+    private static string ConvertValue(Stat field, JsonElement value)
+    {
+        string text;
+        if (value.ValueKind == JsonValueKind.Array && field.Key is "vein_researched_array" or "vein_2x_spawn_array")
+            text = value.EnumerateArray().Count(Enabled).ToString();
+        else if (field.Kind == StatKind.Flag)
+            text = Enabled(value) ? "1" : "0";
+        else if (value.ValueKind is JsonValueKind.Number or JsonValueKind.String)
+            text = value.ToString().Trim();
+        else
+            throw new FormatException("Expected a number or text.");
+
+        // EXPORTSTATS can keep counting down after Golden Steak expires.
+        if (field.Id == "item_uptime_array[25]" &&
+            double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var timer) &&
+            double.IsFinite(timer) && timer < 0)
+            return "0";
+
+        if (field.Validate(text) is string error)
+            throw new FormatException(error);
+        return text;
     }
 
     private static bool Enabled(JsonElement value)

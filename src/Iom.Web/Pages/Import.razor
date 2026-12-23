@@ -16,6 +16,19 @@
     @if (preview != null)
     {
         <div role="status"><h2>@preview.Count of @Stats.ExportFields.Length stats recognized</h2></div>
+        @if (warnings.Count > 0)
+        {
+            <div class="import-warning" role="alert">
+                <strong>Skipped @warnings.Count invalid optional @(warnings.Count == 1 ? "stat" : "stats")</strong>
+                <p>These fields will be blank in the imported profile. Review the list before applying.</p>
+                <ul>
+                    @foreach (var warning in warnings)
+                    {
+                        <li>@warning</li>
+                    }
+                </ul>
+            </div>
+        }
         @if (preview.Count < Stats.ExportFields.Length)
         {
             <details>
@@ -47,11 +60,13 @@
 @code {
     private string input = "";
     private string? error;
+    private IReadOnlyList<string> warnings = [];
     private Dictionary<string, string>? preview;
 
     private void ClearPreview()
     {
         preview = null;
+        warnings = [];
         error = null;
     }
 
@@ -64,7 +79,12 @@
     private void Review()
     {
         ClearPreview();
-        try { preview = StatsImport.Parse(input); }
+        try
+        {
+            var review = StatsImport.Review(input);
+            preview = review.Values;
+            warnings = review.Warnings;
+        }
         catch (System.Text.Json.JsonException) { error = "Invalid JSON. Copy the full export and try again."; }
         catch (FormatException ex) { error = ex.Message; }
     }

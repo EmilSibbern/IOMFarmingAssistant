@@ -23,6 +23,8 @@ Follow tasks in order. Story milestones indicate final acceptance. No estimates 
 - [US16 · Choose the best fishing upgrade](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/47)
 - [US17 · Track legendary fishing progression](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/52)
 - [US18 · Find the most efficient fish cards to farm](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/58)
+- [US19 · Import game stats reliably](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/66)
+- [US20 · Navigate calculators by category](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/67)
 
 ## [Sprint 1 — Foundation and spreadsheet analysis](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/1)
 
@@ -133,3 +135,15 @@ Compare 55 cards by time and Sushi, verify allocations and shared progress again
 - [S9.5 · Build the calculator, rankings and filters](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/63) · Story #58 · Dependencies #62
 - [S9.6 · Integrate shared profiles and Overview recommendations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/64) · Story #58 · Dependencies #63
 - [S9.7 · Verify spreadsheet accuracy, responsiveness and documentation](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/65) · Story #58 · Dependencies #64
+
+## [Sprint 10 — Navigation and import reliability](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/10)
+
+Import expired timers, warn about invalid optional fields and preserve saved profiles. Navigate all five calculators on desktop and mobile. Pass regression tests and Docker checks.
+
+**Acceptance passed.** 133 Release tests passed. Compose validation, image build and container health passed. Chrome at 320, 390, 1024 and 1440 pixels passed import, reload, keyboard navigation, dropdown dismissal, direct URLs and Overview shortcuts. Touch was exercised at 320 and 390 pixels. Partial imports and cancellation preserved manual settings. See [import review](IMPORT.md#import-review).
+
+- [S10.1 · Fix negative Golden Steak timer imports](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/68) · Story #66 · Dependencies #65
+- [S10.2 · Handle invalid optional stats with import warnings](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/69) · Story #66 · Dependencies #68
+- [S10.3 · Add Mining and Fishing dropdown navigation](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/70) · Story #67 · Dependencies #69
+- [S10.4 · Implement responsive and accessible dropdown behavior](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/71) · Story #67 · Dependencies #70
+- [S10.5 · Verify imports, navigation and regression tests](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/72) · Stories #66 and #67 · Dependencies #69 and #71
