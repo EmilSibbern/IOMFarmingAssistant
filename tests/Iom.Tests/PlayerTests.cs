@@ -56,10 +56,10 @@ public class PlayerTests
     {
         var input = new Dictionary<string, object>();
         foreach (var field in Stats.ExportFields)
-            input[field.Key] = field.Index == null ? 1 : Enumerable.Repeat(1, 26).ToArray();
+            input[field.Key] = field.Index == null ? 1 : Enumerable.Repeat(1, 44).ToArray();
 
         var values = StatsImport.Parse(JsonSerializer.Serialize(input));
-        Assert.Equal(78, values.Count);
+        Assert.Equal(191, values.Count);
         Assert.All(Stats.ExportFields, field => Assert.Equal("1", values[field.Id]));
     }
 

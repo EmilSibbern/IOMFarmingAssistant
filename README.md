@@ -1,9 +1,17 @@
 # IOM Farming Assistant
 
-A browser-only Blazor WebAssembly tool for comparing ore and vein farming floors.
+A browser-only Blazor WebAssembly tool for comparing ore and vein farming floors and planning fishing upgrades.
 Choose an ore and a vein on **Overview** to see the recommended floors, hourly yields and Void Drone advice side by side. The starter profile shows example rates until you import or save stats. Open **Compare ore floors** or **Compare vein floors** to inspect alternative setups. The dashboard always shows the recommendation, even if you inspect the other drone state.
 
 The app shares the selected targets, World 4 switches and imported Veinmorpher adjustments between pages. Reloading resets those temporary choices. Saved profiles stay in this browser. Expand **Missing stats** to see which defaults affect the estimate. On a calculator, open **How the recommendation works** for the contributing rates and multipliers.
+
+## Optimal Fishing
+
+Open [Optimal Fishing](http://localhost:5080/fishing) from Overview or the main navigation. Select the dock you farm to evaluate tier 2 power and polychrome gains. Each row identifies the dock and fish slot that pays for the next level. **Docks** shows the next boat unlock. **Gems & progress** tracks gilds and tributes independently of fish costs.
+
+Import EXPORTSTATS or open **My stats → Fishing**. Enter upgrade levels, then use Fishing enhancements, Fishing cards and Fishing bonuses as needed. Fishing totals are optional overrides for aggregate values like rod power. When experimenting on a manual copy of an import, clear any totals you want calculated from levels. Save changes before returning. The dock selection lasts for the current session.
+
+See [calculation assumptions](CALCULATIONS.md#optimal-fishing) and [supported fishing fields](IMPORT.md#fishing).
 
 ## Display settings
 

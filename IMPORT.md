@@ -83,3 +83,11 @@ Rows refer to the JSON sheet in v3.4.6. H is the workbook’s index as written. 
 | 82 | bomb_omega_crit_chance | - | Bomb Omega Crit Chance | - | - |
 | 83 | bomb_omega_crit_damage | - | Bomb Omega Crit Multi | - | - |
 | 85 | bomb_additional_multiplier | - | Bomb Additional Multi | - | - |
+
+## Fishing
+
+Read zero-based fishing_upgrades_array (18 levels), fishing_enhance_array (15), fishing_regular_card_array (44, four per dock), fishing_legendary_card_levels_array and fishing_legendary_tribute_levels_array (11 each). Card levels range from 0 to 4. Tribute states 0 and 1 mean uncaught and caught. States 2 and 3 include one and two tributes.
+
+The fishing_ prefix also applies to rod_power, drone_power, drone_multiplier, drone_capacity, income_multi, tier2_dock_multi, tick_reduction_seconds, double_tick_chance, triple_tick_chance, 5x_tick_chance, shiny_chance, shiny_multi, super_shiny_chance and super_shiny_multi. Chances are percentage points. Tick duration is 60 seconds minus the reported reduction. A duration of 20 seconds or less implies the 3× boost for the next tick upgrade.
+
+Missing arrays default to zero. Missing totals derive from levels and optional manual bonuses. Skill levels and the poly bundle are manual when absent from the mapped export. See the [public field reference](https://github.com/andreivoinea/aiom/blob/HEAD/packages/data/src/stats/export-stats.ts).

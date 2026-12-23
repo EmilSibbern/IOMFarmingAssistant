@@ -119,3 +119,12 @@ The [rate fixture](tests/Iom.Tests/VeinRates.csv) was generated independently of
 The five scenarios cover 42, 72, 102, 132 and 132 floors. Tests compare all 960 rates and both positive orderings. Additional cases check locked worlds, research, zero yield, chance crossover, stacked multipliers and adjacent rate grouping within 1e-9 relative tolerance. Crossover checks use a 50% Stone portal chance and base multipliers 0.99×, 1× and 1.01×. Only the last one recommends the drone.
 
 The offline evaluation does not execute the live Sheets parser or dynamic ranking functions. Imported scenarios use synthetic data. Missing research is treated as unknown, with an explicit warning for imports. Manual research counts can simulate progression even though the original sheet checks those counts only for imports.
+
+## Optimal Fishing
+
+Source [Obefish](https://docs.google.com/spreadsheets/d/18_K3KlY_ewqjb26oirX8qVdWVPhGBC-qVrUdKQ1KedE/edit?gid=668200856#gid=668200856), Control-Upgs and Fish Farming Cards. Prices and zero-based fish IDs are embedded in FishingData.cs. No live sheet access is required.
+
+- Evaluate one level at a time. Divide its target fish cost by expected fish per hour, starting with no inventory. The rod and all drones fish the target dock, with power divided by the fish rating and capped at 9.99. Apply the card, income, shiny and super shiny factors and expected ticks per hour divided by dock ticks. Additional active-play and event ticks are excluded.
+- Rank eligible gains by (fractional growth per hour)^1.5 divided by the absolute natural logarithm of hours. The constant 100,000 in BB cancels in comparisons. At exactly one hour a positive gain gets first priority. Boats and zero gains remain visible below positive upgrades.
+- Each dock has four regular gilds, one legendary gild and two tributes. The full cost is 15,171,500 gems. Enhancement and skill spending are excluded.
+- Reference rows 3–5 give rod 10 fish, 20% growth, 8h 20m, drone 12 fish, 30%, 17h, boat 15 fish, 61h 15m. FishingTests checks these cases and exercises every price entry. Advanced combinations have not all been compared to live sheet results.

@@ -20,6 +20,7 @@ Follow tasks in order. Story milestones indicate final acceptance. No estimates 
 - [US13 · Use the application privately without registration](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/13)
 - [US14 · Run and maintain the application](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/14)
 - [US15 · Choose how farming numbers are displayed](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/43)
+- [US16 · Choose the best fishing upgrade](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/47)
 
 ## [Sprint 1 — Foundation and spreadsheet analysis](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/1)
 
@@ -93,3 +94,14 @@ Choose Gaming, Scientific or Standard and 0–3 decimals on desktop and mobile. 
 - [S6.1 · Format farming values in three notations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/44) · Story #43 · Dependencies #42
 - [S6.2 · Add responsive display settings and live results](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/45) · Story #43 · Dependencies #44
 - [S6.3 · Verify display preferences and document behavior](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/46) · Story #43 · Dependencies #45
+
+## [Sprint 7 — Optimal Fishing](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/7)
+
+Choose the next fishing upgrade, check dock and gem requirements, verify sheet examples, saved stats and responsive navigation, and pass regression checks.
+
+**Acceptance passed.** All 101 Release tests passed. Compose configuration, Docker build and container health passed. Chrome checks at 320, 390, 1024 and 1440 pixels covered Overview, rankings, dock changes, gem progress, saving, reloading and importing. See [calculation assumptions](CALCULATIONS.md#optimal-fishing).
+
+- [S7.1 · Match sheet rates, docks and gem costs](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/48) · Story #47 · Dependencies #46
+- [S7.2 · Connect manual and imported fishing stats](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/49) · Story #47 · Dependencies #48
+- [S7.3 · Show fishing rankings and Overview](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/50) · Story #47 · Dependencies #49
+- [S7.4 · Verify and document Optimal Fishing](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/51) · Story #47 · Dependencies #50

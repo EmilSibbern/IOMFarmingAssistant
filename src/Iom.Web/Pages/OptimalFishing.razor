@@ -1,0 +1,137 @@
+@page "/fishing"
+
+<PageTitle>Optimal Fishing · IOM Farming Assistant</PageTitle>
+<div class="eyebrow">Fishing planner</div>
+<h1>Optimal Fishing</h1>
+<div class="ore-tools">
+    <label>Current farming dock
+        <select @bind="Store.FishingDock" @bind:after="Calculate">
+            @for (var i = 0; i < result.Unlocked; i++)
+            {
+                <option value="@i">@(i + 1) · @Fishing.Names[i]</option>
+            }
+        </select>
+    </label>
+    <a class="btn" href="stats?category=Fishing">Edit fishing stats</a>
+</div>
+@if (result.Missing > 0)
+{
+    <p>@result.Missing of 18 upgrade levels missing. Estimates assume level zero for each missing upgrade.</p>
+}
+<article class="fish-summary" aria-live="polite">
+    @if (result.Best is { } best)
+    {
+        <div class="eyebrow">Recommended next upgrade</div>
+        <h2>@best.Name · @best.Level → @(best.Level + 1)</h2>
+        <p>Farm @Fishing.Names[best.Dock] · Fish @(best.Fish % 4 + 1)</p>
+        <div class="fish-numbers">
+            <div>Fish needed<strong><DisplayValue Value="best.Cost" /></strong></div>
+            <div>Growth<strong>+<DisplayValue Value="@(100 * best.Growth)" />%</strong></div>
+            <div>Expected time<strong>@best.Duration</strong></div>
+        </div>
+    }
+    else
+    {
+        <h2>No direct yield upgrade available</h2>
+        <p>Check boat unlocks, the selected dock and your current levels.</p>
+    }
+</article>
+<div class="actions fish-tabs">
+    @foreach (var label in Sections)
+    {
+        <button aria-pressed="@(section == label ? "true" : "false")" @onclick="() => section = label">@label</button>
+    }
+</div>
+@if (section == Sections[0])
+{
+    <p>Ranked by time-adjusted growth per hour. Boats unlock docks and have no direct growth.</p>
+    <div class="rates" tabindex="0" role="region" aria-label="Fishing upgrades">
+        <table>
+            <thead><tr><th>Upgrade</th><th>Dock · Fish</th><th>Cost</th><th>Growth</th><th>Growth/h</th><th>Time</th></tr></thead>
+            <tbody>
+                @foreach (var row in result.Options.Take(showAll ? int.MaxValue : 5))
+                {
+                    <tr>
+                        <th scope="row">@row.Name<br />@row.Level → @(row.Level + 1)</th>
+                        <td>@Fishing.Names[row.Dock] · @(row.Fish % 4 + 1)</td>
+                        <td><DisplayValue Value="row.Cost" /></td>
+                        <td><DisplayValue Value="@(100 * row.Growth)" />%</td>
+                        <td><DisplayValue Value="@(100 * row.PerHour)" />%</td>
+                        <td>@row.Duration</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (result.Options.Length > 5)
+    {
+        <button @onclick="() => showAll = !showAll">@(showAll ? "Show top five" : "Show all upgrades")</button>
+    }
+}
+else
+{
+    var gems = section == Sections[2];
+    @if (gems)
+    {
+        <h2><DisplayValue Value="@result.Docks.Sum(d => d.Total - d.Spent)" /> gems remaining</h2>
+        <p><DisplayValue Value="@result.Docks.Sum(d => d.Spent)" /> spent of <DisplayValue Value="@result.Docks.Sum(d => d.Total)" /> · Four regular gilds, one legendary gild and two tributes per dock.</p>
+    }
+    else
+    {
+        @if (result.Options.FirstOrDefault(x => x.Name.Contains("Boat")) is { } boat)
+        {
+            <p>Unlock @Fishing.Names[result.Unlocked] with @boat.Name level @(boat.Level + 1).
+                Farm <DisplayValue Value="boat.Cost" /> × @Fishing.Names[boat.Dock] fish @(boat.Fish % 4 + 1) · @boat.Duration</p>
+        }
+        <p>Each dock shows the highest-ranked upgrade you can farm there.</p>
+    }
+    <div class="rates" tabindex="0" role="region" aria-label="@section">
+        <table>
+            <thead><tr><th>Dock</th><th>@(gems ? "Spent" : "Ticks")</th><th>@(gems ? "Total" : "Target")</th><th>@(gems ? "Remaining" : "Time")</th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < result.Docks.Length; i++)
+                {
+                    var dock = result.Docks[i];
+                    var target = result.Options.FirstOrDefault(x => x.Dock == i);
+                    <tr>
+                        <th scope="row">@dock.Name</th>
+                        @if (gems)
+                        {
+                            <td><DisplayValue Value="dock.Spent" /></td>
+                            <td><DisplayValue Value="dock.Total" /></td>
+                            <td><DisplayValue Value="@(dock.Total - dock.Spent)" /></td>
+                        }
+                        else
+                        {
+                            <td>@dock.Ticks</td>
+                            <td>@(i >= result.Unlocked ? i <= 5 ? $"Boat {i}" : $"Tier 2 boat {i - 5}" : target?.Name ?? "—")</td>
+                            <td>@(target?.Duration ?? "—")</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<details class="note">
+    <summary>How the recommendation works</summary>
+    <p>We compare one more level on your current dock. Time starts from zero fish and uses all available drones and your rod on the required dock. The sheet ranks positive growth per hour raised to 1.5 divided by the absolute natural log of hours.</p>
+    <p>The current dock affects tier 2 power and polychrome growth. For skill and bundle bonuses missing from an export, use a manual copy.</p>
+    <p>Only unlocked docks and unfinished upgrades appear. Missing cards and enhancements count as zero. Fishing totals override derived stats. Clear those totals when testing new levels on a manual copy.</p>
+    <a href="https://docs.google.com/spreadsheets/d/18_K3KlY_ewqjb26oirX8qVdWVPhGBC-qVrUdKQ1KedE/edit?gid=668200856#gid=668200856" target="_blank" rel="noopener noreferrer">Open the source spreadsheet ↗</a>
+</details>
+
+@code {
+    private static readonly string[] Sections = ["Upgrade rankings", "Docks", "Gems & progress"];
+    private string section = Sections[0];
+    private bool showAll;
+    private Fishing result = null!;
+
+    protected override void OnInitialized() => Calculate();
+
+    private void Calculate()
+    {
+        result = new Fishing(Store.Data.Active, Store.FishingDock);
+        Store.FishingDock = Math.Min(Store.FishingDock, result.Unlocked - 1);
+    }
+}

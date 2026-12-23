@@ -15,6 +15,7 @@ public class PlayerStore(IJSRuntime js)
     public double? GoldChance => Data.UseImport ? GoldPercent / 100 : null;
     public int VeinId { get; set; } = 1;
     public bool IncludeVeinWorldFour { get; set; }
+    public int FishingDock { get; set; }
     public int OreId { get; set; } = 1;
     public bool IncludeWorldFour { get; set; }
     public string? Warning { get; private set; }
@@ -69,6 +70,7 @@ public class PlayerStore(IJSRuntime js)
             Data = new();
             HasProfile = false;
             MorphPercent = GoldPercent = 0;
+            FishingDock = 0;
             VeinId = 1;
             IncludeVeinWorldFour = false;
             OreId = 1;

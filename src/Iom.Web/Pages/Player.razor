@@ -40,6 +40,26 @@ else
     {
         <p>Manual portal strength comes from Void Drone equipment, fuel grade and World 4 bonuses. The normal portal multiplier applies to imported profiles only.</p>
     }
+    @if (group == "Fishing bonuses" && Store.Data.UseImport)
+    {
+        <p>These manual bonuses are not separate export fields. Copy to manual to enter them.</p>
+    }
+    @if (group == "Fishing cards")
+    {
+        <p>Cards · 0 none, 1 base, 2 gilded, 3 polychrome, 4 infernal. Tributes · 0 uncaught, 1 caught, 2 first, 3 second.</p>
+    }
+    @if (group == "Fishing totals")
+    {
+        <p>These totals override calculated values. Clear them when changing levels on a manual copy.</p>
+    }
+    @if (group.StartsWith("Fishing") && !Store.Data.UseImport)
+    {
+        <button class="primary" disabled="@(errors.Count > 0)" @onclick="Save">Save all changes</button>
+    }
+    @if (group.StartsWith("Fishing"))
+    {
+        <a href="fishing">Back to Optimal Fishing →</a>
+    }
     <div class="fields">
         @foreach (var field in Visible)
         {
@@ -110,7 +130,7 @@ else
 <NavigationLock ConfirmExternalNavigation="@dirty" OnBeforeInternalNavigation="Guard" />
 
 @code {
-    private readonly string[] groups = ["Progress", "Ore & floors", "Portals", "Veins", "Drones", "Crafting", "Bombs"];
+    private readonly string[] groups = ["Progress", "Ore & floors", "Portals", "Veins", "Fishing", "Fishing enhancements", "Fishing cards", "Fishing bonuses", "Fishing totals", "Drones", "Crafting", "Bombs"];
     private string group = "Progress";
     private string search = "";
     private string? message;
@@ -124,7 +144,13 @@ else
         : s.Label.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase)
           || s.Key.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    protected override void OnInitialized() => Discard();
+    [SupplyParameterFromQuery] public string? Category { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Category == "Fishing") group = Category;
+        Discard();
+    }
 
     private string Value(Stat field) => (Store.Data.UseImport ? Store.Data.Imported! : draft).GetValueOrDefault(field.Id, "");
 

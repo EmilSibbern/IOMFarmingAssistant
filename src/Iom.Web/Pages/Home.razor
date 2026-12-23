@@ -4,7 +4,7 @@
 
 <section class="hero">
     <div class="eyebrow">@(Store.HasProfile ? "Miner profile" : "Starter profile")</div>
-    <h1>Mining overview</h1>
+    <h1>Farming overview</h1>
     <p>@(Store.HasProfile ? "Choose your targets to compare farming routes." : "These estimates use starter stats. Import your game or enter values to personalize them.")</p>
     <div class="actions">
         <a class="btn primary" href="import">↑ &nbsp; Import stats</a>
@@ -38,6 +38,23 @@
         <a href="veins">Compare vein floors →</a>
     </article>
 </div>
+<article class="fish-summary">
+    <div class="eyebrow">Optimal Fishing</div>
+    @if (fishing.Best is { } next)
+    {
+        <h2>@next.Name · @next.Level → @(next.Level + 1)</h2>
+        @if (fishing.Missing > 0)
+        {
+            <p>Using level zero for @fishing.Missing missing upgrades.</p>
+        }
+        <p>@Fishing.Names[next.Dock] · <DisplayValue Value="next.Cost" /> fish · @next.Duration</p>
+    }
+    else
+    {
+        <p>Check boat unlocks and remaining upgrades.</p>
+    }
+    <a href="fishing">Compare fishing upgrades →</a>
+</article>
 <Assumptions Ore="true" Veins="true" />
 <div class="section"><h2>Current setup</h2><a href="stats">All stats →</a></div>
 <div class="metrics">
@@ -52,6 +69,7 @@
 </div>
 
 @code {
+    private Fishing fishing = null!;
     private FarmingProfile profile = null!;
     private FarmingOverview overview = null!;
     private VeinCalculator calculator = null!;
@@ -60,6 +78,7 @@
 
     protected override void OnInitialized()
     {
+        fishing = new Fishing(Store.Data.Active, Store.FishingDock);
         profile = new FarmingProfile(Store.Data);
         calculator = new VeinCalculator(profile);
         overview = new FarmingOverview(profile);

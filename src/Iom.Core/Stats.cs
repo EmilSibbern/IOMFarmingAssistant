@@ -33,6 +33,8 @@ public record Stat(string Key, string Label, string Group, StatKind Kind, int? I
         if (Kind == StatKind.Count && value != Math.Truncate(value))
             return "Enter a whole number.";
 
+        if (Group.StartsWith("Fishing", StringComparison.Ordinal)) return FishingStats.Validate(this, value);
+
         return Key switch
         {
             "worlds_unlocked" when value is < 1 or > 4 => "Choose a world from 1 to 4.",
@@ -50,6 +52,7 @@ public static class Stats
 {
     public static readonly Stat[] ExportFields =
     [
+        .. FishingStats.Export(),
         new("void_portal_chance", "Normal Void Portal Chance", "Portals", StatKind.Percent),
         new("void_portal_base_multi", "Void Portal Base multiplier", "Portals", StatKind.Multiplier),
         new("void_portal_multi", "Normal Void Portal multiplier", "Portals", StatKind.Multiplier),
@@ -133,6 +136,36 @@ public static class Stats
     public static readonly Stat[] Fields =
     [
         .. ExportFields,
+        new("fishing_bar", "Bar · Drone base power (max 50)", "Fishing bonuses", StatKind.Count),
+        new("fishing_relic", "Relic · 5× tick (max 21)", "Fishing bonuses", StatKind.Count),
+        new("fishing_bundle", "Fish bundle", "Fishing bonuses", StatKind.Flag),
+        new("fishing_workshop", "Workshop · Drone power (max 52)", "Fishing bonuses", StatKind.Count),
+        new("fishing_challenge", "Challenge · Shiny multiplier", "Fishing bonuses", StatKind.Flag),
+        new("fishing_nibbles", "Mr Nibbles (max 25)", "Fishing bonuses", StatKind.Count),
+        new("fishing_cool", "Dr Cool skin", "Fishing bonuses", StatKind.Flag),
+        new("fishing_quest", "Mr Nibbles quest (blank if inactive) (max 11)", "Fishing bonuses", StatKind.Count),
+        new("fishing_gild", "Gilded crafting statue", "Fishing bonuses", StatKind.Flag),
+        new("fishing_platinum", "Platinum crafting statue", "Fishing bonuses", StatKind.Flag),
+        new("fishing_cetus", "Cetus (max 32)", "Fishing bonuses", StatKind.Count),
+        new("fishing_star", "Super Star · Fish multiplier (max 15)", "Fishing bonuses", StatKind.Count),
+        new("fishing_hole", "Black Hole 10", "Fishing bonuses", StatKind.Flag),
+        new("fishing_astra", "Astraueus (max 1100)", "Fishing bonuses", StatKind.Count),
+        new("fishing_poseidon", "Poseidon (max 20)", "Fishing bonuses", StatKind.Count),
+        new("fishing_tethys", "Tethys (max 860)", "Fishing bonuses", StatKind.Count),
+        new("fishing_ares", "Ares (max 5000)", "Fishing bonuses", StatKind.Count),
+        new("fishing_hauler", "Legendary Hauler bundle", "Fishing bonuses", StatKind.Flag),
+        new("fishing_half", "Halfway package", "Fishing bonuses", StatKind.Flag),
+        new("fishing_angler", "Infernal angler bonus (max 10000)", "Fishing bonuses", StatKind.Percent),
+        new("fishing_pet", "Infernal Mr Nibbles bonus (max 100)", "Fishing bonuses", StatKind.Percent),
+        new("fishing_infernal", "Infernal rod bonus (max 10000)", "Fishing bonuses", StatKind.Percent),
+        new("fishing_rod_card", "Rod card (max 4)", "Fishing bonuses", StatKind.Count),
+        new("fishing_friends", "Fishing With Friends (max 3)", "Fishing bonuses", StatKind.Count),
+        new("fishing_pace", "Let's Pick Up The Pace (max 3)", "Fishing bonuses", StatKind.Count),
+        new("fishing_school", "With This Fish (max 3)", "Fishing bonuses", StatKind.Count),
+        new("fishing_gate", "Completionist Gatekeeper (max 3)", "Fishing bonuses", StatKind.Count),
+        new("fishing_motley", "Motley School (0–3)", "Fishing enhancements", StatKind.Count),
+        new("fishing_tick_factor", "Tick speed boost (1 or 3)", "Fishing enhancements", StatKind.Count),
+        new("fishing_poly_factor", "Poly bundle (1 or 1.15)", "Fishing enhancements", StatKind.Number),
         new("manual_coal", "Coal generator portal level", "Portals", StatKind.Count),
         new("manual_upgrade", "World 4 upgrade 400 level", "Portals", StatKind.Count),
         new("manual_omni", "Omniportal bundle purchased", "Portals", StatKind.Flag),
