@@ -1,0 +1,12 @@
+@using System.Globalization
+
+<data title="@((Chance * 100).ToString("R", CultureInfo.InvariantCulture))%">@Formatted%</data>
+
+@code {
+    [Parameter, EditorRequired] public double Chance { get; set; }
+    [CascadingParameter] public NumberDisplay Display { get; set; } = null!;
+
+    private string Formatted => Chance is > 0 and < .01
+        ? (Chance * 100).ToString(Display.Mode == Notation.Scientific ? "0.####E+0" : "G5", CultureInfo.InvariantCulture)
+        : Display.Format(Chance * 100);
+}

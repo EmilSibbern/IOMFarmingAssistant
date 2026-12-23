@@ -37,6 +37,28 @@ public class Fishing
         774930, 376390, 639870, 1090000, 1850000, 898180, 1530000, 2600000, 4410000
     ];
 
+    private readonly double rodPower;
+    private readonly double dronePower;
+    private readonly double tierPower;
+    private readonly double fishYield;
+    private readonly double polyMultiplier;
+    public double DroneCapacity { get; }
+    public double TickMultiplier { get; }
+    public double ClockTicks { get; }
+    public IReadOnlyList<int> RegularCards { get; }
+
+    internal double CatchFactor(int fish, bool fisherman, double drones)
+    {
+        var assignedPower = (fisherman ? rodPower : 0) + drones * dronePower;
+        return Math.Min(9.99, assignedPower * (fish >= 24 ? tierPower : 1) / Ratings[fish]);
+    }
+
+    internal double YieldPerSuccess(int fish, double factor)
+    {
+        var card = RegularCards[fish] switch { 0 => 1, 1 => 1.5, 2 => 2, _ => polyMultiplier };
+        return factor * fishYield * card;
+    }
+
     public LegendaryFishing Legendary { get; }
     public FishingDock[] Docks { get; }
     public FishingUpgrade[] Options { get; }
@@ -120,7 +142,9 @@ public class Fishing
         var triple = Read("triple_tick_chance", .35 * levels[11] + .4 * Enhance(11)
             + 10 * Read("bundle") + Read("pace") + Read("nibbles")) / 100;
         var five = Read("5x_tick_chance", 2 * Read("relic") + 3 * Read("hauler") + Read("pet")) / 100;
-        var ticksPerHour = 3600 / seconds * (1 + twice) * (1 + 2 * triple) * (1 + 4 * five);
+        ClockTicks = 3600 / seconds;
+        TickMultiplier = (1 + twice) * (1 + 2 * triple) * (1 + 4 * five);
+        var ticksPerHour = ClockTicks * TickMultiplier;
         var shiny = Read("shiny_chance", .5 * levels[9] + .1 * Read("school") * cards + 2 * Read("cool")) / 100;
         var bonus = Read("shiny_multi", 5 * (1 + .05 * levels[13]) * (1 + .05 * Enhance(8))
             * (1 + .03 * Read("nibbles")) * (1 + .1 * Read("challenge")));
@@ -133,6 +157,14 @@ public class Fishing
             * statue * (1 + .02 * Read("cetus")) * (1 + .03 * Read("friends") + .01 * Read("school") * cards)
             * (1 + .0125 * Read("star")) * (1 + .1 * Read("hauler")));
         var poly = 4 + .08 * levels[16] + .1 * Enhance(14);
+
+        rodPower = rod;
+        dronePower = drone * multiplier;
+        tierPower = tier;
+        DroneCapacity = capacity;
+        fishYield = income * expectedMultiplier;
+        polyMultiplier = poly * Read("poly_factor", 1);
+        RegularCards = Enumerable.Range(0, 44).Select(Card).ToArray();
 
         // Relative changes keep external bonuses in the exported totals intact.
         double Growth(int i) => i switch
@@ -167,9 +199,9 @@ public class Fishing
             var (cost, fish) = FishingData.Prices[i][level];
             var target = fish / 4;
             if (target >= Unlocked) continue;
-            var chance = Math.Min(9.99, power * (target >= 6 ? tier : 1) / Ratings[fish]);
-            var card = Card(fish) switch { 0 => 1, 1 => 1.5, 2 => 2, _ => poly * Read("poly_factor", 1) };
-            var rate = chance * income * expectedMultiplier * card * ticksPerHour / Docks[target].Ticks;
+            var chance = CatchFactor(fish, true, capacity);
+            var rate = YieldPerSuccess(fish, chance) * ticksPerHour / Docks[target].Ticks;
+
             options.Add(new(FishingData.Names[i], level, cost, fish, Math.Max(0, Growth(i)), cost / rate));
         }
 

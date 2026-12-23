@@ -275,3 +275,19 @@ td data { overflow-wrap: normal; }
     .legend-filters label:nth-child(3), .legend-filters button { grid-column: 1 / -1; }
     .legend-summary .fish-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.card-summary { background: linear-gradient(120deg, #163352, #141b2a 90%); }
+.card-summary .fish-numbers { justify-content: space-between; gap: 18px; }
+.card-summary progress { display: block; width: 100%; margin: 18px 0 8px; }
+.card-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.card-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--mint); }
+.card-rates { margin: 18px 0; }
+.card-rates th, .card-rates td { padding: 14px 10px; }
+.card-rates td { font-variant-numeric: tabular-nums; }
+.card-rates th span { color: var(--muted); font-weight: 400; }
+.card-rates tbody tr:first-child { background: #193047; }
+.card-rates table { min-width: 860px; }
+@media (max-width: 600px) {
+    .card-summary .fish-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card-rates th:first-child { position: sticky; left: 0; background: #162238; width: 124px; }
+}

@@ -51,7 +51,8 @@ else
     }
     @if (group == "Fishing cards")
     {
-        <p>Cards · 0 none, 1 base, 2 gilded, 3 polychrome, 4 infernal. Tributes · 0 uncaught, 1 caught, 2 first, 3 second.</p>
+        <p>Choose your current card tiers. Unknown cards count as unowned.</p>
+        <a href="fish-farming-cards">Back to Fish Farming Cards →</a>
     }
     @if (group == "Fishing totals")
     {
@@ -71,9 +72,9 @@ else
             <label @key="field.Id">
                 @field.Label
                 <span class="control">
-                    @if (field.Key.StartsWith("fishing_legendary_"))
+                    @if (field.Group == "Fishing cards")
                     {
-                        var choices = field.Key.Contains("tribute") ? TributeStages : CardStages;
+                        var choices = field.Key.Contains("tribute") ? TributeStages : FishCards.Tiers;
                         <select disabled="@Store.Data.UseImport" value="@StageValue(field)" @onchange="e => Edit(field, e)">
                             <option value="">Unknown</option>
                             @for (var index = 0; index < choices.Length; index++)
@@ -164,12 +165,12 @@ else
 
     protected override void OnInitialized()
     {
-        if (Category is "Fishing" or "Legendary Fishing") group = Category;
+        if (Category is "Fishing" or "Legendary Fishing" or "Fishing cards") group = Category;
         Discard();
     }
 
     private static readonly string[] TributeStages = ["Uncaught", "Caught", "Tribute I", "Tribute II"];
-    private static readonly string[] CardStages = ["None", "Base", "Gilded", "Polychrome", "Infernal"];
+
 
     private string StageValue(Stat field) => Value(field) is { Length: > 0 } value
         ? double.Parse(value, System.Globalization.CultureInfo.InvariantCulture).ToString("0") : "";
@@ -235,7 +236,7 @@ else
         else if (confirm == "copy")
             await Store.Save(Store.Data with { Manual = new(Store.Data.Imported!), UseImport = false });
         Discard();
-        group = Category == "Legendary Fishing" ? Category : "Progress";
+        group = Category is "Legendary Fishing" or "Fishing cards" ? Category : "Progress";
         search = "";
     }
 }

@@ -23,7 +23,7 @@ internal static class FishingStats
         {
             var name = Fishing.Names[i];
             for (var j = 0; j < 4; j++)
-                yield return new("fishing_regular_card_array", $"{name} · Fish {j + 1}", "Fishing cards",
+                yield return new("fishing_regular_card_array", $"{name} · {FishCards.Names[i * 4 + j]}", "Fishing cards",
                     StatKind.Count, i * 4 + j);
             yield return new("fishing_legendary_card_levels_array", $"{name} · Legendary", "Fishing cards",
                 StatKind.Count, i);

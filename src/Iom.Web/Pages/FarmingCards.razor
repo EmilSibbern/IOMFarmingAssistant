@@ -1,0 +1,238 @@
+@page "/fish-farming-cards"
+
+<PageTitle>Fish Farming Cards · IOM Farming Assistant</PageTitle>
+<div class="eyebrow">Fishing collection</div>
+<h1>Fish Farming Cards</h1>
+<div class="actions">
+    <a class="btn primary" href="stats?category=Fishing%20cards">Edit card levels</a>
+    <a href="fishing">Optimal Fishing →</a>
+    <a href="legendary-fishing">Legendary Fishing →</a>
+</div>
+<article class="fish-summary card-summary">
+    <div class="fish-numbers">
+        @for (var tier = 1; tier <= 4; tier++)
+        {
+            <div>@FishCards.Tiers[tier]<strong>@levels.Count(x => x >= tier) / 55</strong></div>
+        }
+    </div>
+    <progress value="@levels.Sum()" max="220" aria-label="Card tiers collected"></progress>
+    <span>@levels.Sum() of 220 tiers collected · Higher tiers include earlier ones.</span>
+    @if (missing > 0)
+    {
+        <p>@missing missing card levels count as unowned.</p>
+    }
+</article>
+<section class="legend-filters" aria-label="Filter fish cards">
+    <label>Dock
+        <select @bind="dock" @bind:after="Collapse">
+            <option value="-1">All docks</option>
+            @for (var i = 0; i < Fishing.Names.Length; i++)
+            {
+                <option value="@i">@Fishing.Names[i]</option>
+            }
+        </select>
+    </label>
+    <label>Current tier
+        <select @bind="tierFilter" @bind:after="Collapse">
+            <option value="">All tiers</option>
+            @foreach (var name in FishCards.Tiers)
+            {
+                <option>@name</option>
+            }
+        </select>
+    </label>
+    <label>Search fish
+        <input type="search" placeholder="Fish name" @bind="query" @bind:event="oninput" @bind:after="Collapse" />
+    </label>
+    <button @onclick="ClearFilters">Reset filters</button>
+</section>
+<div class="actions">
+    <label class="card-check"><input type="checkbox" @bind="Settings.Automatic" @bind:after="Calculate" /> Automatic assignment</label>
+    <button @onclick="ResetSettings">Reset settings</button>
+</div>
+@if (Settings.Automatic)
+{
+    <p>Each dock is compared separately with the fisherman and all @fishing.DroneCapacity drones.</p>
+}
+else
+{
+    <section class="panel">
+        <p>@Settings.Drones.Sum(x => (double)x) of @fishing.DroneCapacity drones assigned</p>
+        <div class="fields">
+            <label>Fisherman
+                <select @bind="Settings.Fisherman" @bind:after="Calculate">
+                    <option value="-1">Unassigned</option>
+                    @for (var i = 0; i < fishing.Unlocked; i++)
+                    {
+                        <option value="@i">@Fishing.Names[i]</option>
+                    }
+                </select>
+            </label>
+            @for (var i = 0; i < fishing.Unlocked; i++)
+            {
+                var index = i;
+                <label>@Fishing.Names[index] drones
+                    <input type="number" min="0" max="@fishing.DroneCapacity" @bind="Settings.Drones[index]" @bind:after="Calculate" />
+                </label>
+            }
+        </div>
+    </section>
+}
+<details class="note">
+    <summary>Advanced fishing settings</summary>
+    <p>These simulations last until reload, profile switch or reset. Card levels are saved separately in My stats.</p>
+    <div class="fields">
+        <label>Game speed ×<input type="number" step="any" @bind="Settings.GameSpeed" @bind:after="Calculate" /></label>
+        <label>Lootbug spawn rate ×<input type="number" step="any" @bind="Settings.SpawnRate" @bind:after="Calculate" /></label>
+        <label>Triple chance %<input type="number" step="any" min="0" max="100" @bind="Settings.TriplePercent" @bind:after="Calculate" /></label>
+        <label>Lootbug multiplier ×<input type="number" step="any" min="0" @bind="Settings.LootMultiplier" @bind:after="Calculate" /></label>
+        <label>Active hours per day<input type="number" step="any" min="0" max="24" @bind="Settings.ActiveHours" @bind:after="Calculate" /></label>
+        <label>Ticks per Sushi<input type="number" min="1" @bind="Settings.SushiTicks" @bind:after="Calculate" /></label>
+        <label class="card-check"><input type="checkbox" @bind="Settings.Angler" @bind:after="Calculate" /> Angler Suit</label>
+        <label>Suit level<input type="number" min="0" max="28" disabled="@(!Settings.Angler)" @bind="Settings.SuitLevel" @bind:after="Calculate" /></label>
+        <label>Fuel grade<input type="number" min="0" disabled="@(!Settings.Angler)" @bind="Settings.FuelGrade" @bind:after="Calculate" /></label>
+    </div>
+    @if (result.Error == null)
+    {
+        <p>Ticks per hour · <DisplayValue Value="fishing.ClockTicks" /> clock + <DisplayValue Value="result.LootTicks" /> Lootbug + <DisplayValue Value="result.SuitTicks" /> suit, multiplied by <DisplayValue Value="fishing.TickMultiplier" /> = <DisplayValue Value="result.TicksPerHour" /></p>
+    }
+    <a href="stats?category=Fishing">Edit fishing upgrades and tick speed →</a>
+</details>
+@if (result.Error != null)
+{
+    <p role="alert">@result.Error</p>
+}
+else
+{
+    var filtered = result.Rows.Where(x => (dock == -1 || dock == x.Dock) && (tierFilter == "" || x.Tier == tierFilter)
+        && x.Name.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+    var ranked = view == "Sushi costs" ? filtered.OrderBy(x => x.Sushi).ToArray() : filtered;
+    var rows = view == "Dock comparison" ? ranked.DistinctBy(x => x.Dock).ToArray() : ranked;
+    @if (ranked.FirstOrDefault(x => x.Available) is { } best)
+    {
+        <article class="fish-summary" aria-live="polite">
+            <div class="eyebrow">@(view == "Sushi costs" ? "Lowest Sushi cost" : "Fastest matching drop") · @Fishing.Names[best.Dock]</div>
+            <h2>@best.Name · @best.Target</h2>
+            <div class="fish-numbers">
+                @if (best.FishPerHour != null)
+                {
+                    <div>Fish/hour<strong>@Rate(best.FishPerHour)</strong></div>
+                }
+                <div>Chance/hour<strong><CardChance Chance="best.Hourly" /></strong></div>
+                <div>Average time<strong>@best.Duration</strong></div>
+                <div>Sushi<strong><DisplayValue Value="best.Sushi" /></strong></div>
+            </div>
+        </article>
+    }
+    else
+    {
+        <p role="status">@(rows.Length == 0 ? "No matching fish. Try resetting the filters." : "No available drops in this selection. Check the requirements below.")</p>
+    }
+    <div class="actions fish-tabs">
+        @foreach (var tab in Views)
+        {
+            <button aria-pressed="@(view == tab ? "true" : "false")" @onclick="() => ChangeView(tab)">@tab</button>
+        }
+    </div>
+    @if (view == "Dock comparison")
+    {
+        <p>Fastest matching card per dock. If none can drop, the first matching card shows its status.</p>
+    }
+    @if (view == "Sushi costs")
+    {
+        <p>Expected Sushi for one shard or card, using the sheet’s batches of 100. Actual drops vary.</p>
+    }
+    @if (rows.Length > 0)
+    {
+        <div class="rates card-rates" tabindex="0" role="region" aria-label="@view">
+            <table>
+                <thead><tr><th>Fish · Dock</th><th>Current → Next</th><th>Fish/h</th><th>Per success</th><th>Chance/h</th><th>Avg. time</th><th>Sushi</th></tr></thead>
+                <tbody>
+                    @foreach (var row in rows.Take(showAll || view == "Dock comparison" ? rows.Length : 10))
+                    {
+                        <tr>
+                            <th scope="row">@row.Name<br /><span>@Fishing.Names[row.Dock]@(row.Legendary ? " · Legendary" : "")</span></th>
+                            <td>@row.Tier → @row.Target</td>
+                            <td>@Rate(row.FishPerHour)</td>
+                            @if (row.Available)
+                            {
+                                <td><CardChance Chance="row.Chance" /></td>
+                                <td><CardChance Chance="row.Hourly" /></td>
+                                <td>@row.Duration</td>
+                                <td><DisplayValue Value="row.Sushi" /></td>
+                            }
+                            else
+                            {
+                                <td colspan="4">@row.Reason</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (rows.Length > 10 && view != "Dock comparison")
+        {
+            <button @onclick="() => showAll = !showAll">@(showAll ? "Show top ten" : $"Show all {rows.Length} cards")</button>
+        }
+    }
+}
+<details class="note">
+    <summary>How the calculations work</summary>
+    <p>Fish per hour includes card, shiny and super shiny bonuses. Legendary cards use the fourth fish’s power ratio and require all four regular cards at Polychrome or higher. Their fish yield is not listed.</p>
+    <p>Average time is the inverse of expected drops per hour. Chance per hour is the probability of at least one drop. Gild Base cards before farming Polychrome. Infernal requires Volcano Tribute II.</p>
+    <a href="https://docs.google.com/spreadsheets/d/18_K3KlY_ewqjb26oirX8qVdWVPhGBC-qVrUdKQ1KedE/edit" target="_blank" rel="noopener noreferrer">Open the source workbook ↗</a>
+</details>
+
+@code {
+    private static readonly string[] Views = ["Card rankings", "Dock comparison", "Sushi costs"];
+    private string view = Views[0];
+    private string query = "";
+    private string tierFilter = "";
+    private int dock = -1;
+    private bool showAll;
+    private int missing;
+    private int[] levels = [];
+    private Fishing fishing = null!;
+    private FishCards result = null!;
+    private CardSettings Settings => Store.Cards;
+
+    protected override void OnInitialized()
+    {
+        fishing = new Fishing(Store.Data.Active);
+        levels = fishing.RegularCards.Concat(fishing.Legendary.Entries.Select(x => x.Card)).ToArray();
+        missing = Stats.ExportFields.Count(x => (x.Key == "fishing_regular_card_array" || x.Key == "fishing_legendary_card_levels_array")
+            && !Store.Data.Active.ContainsKey(x.Id));
+        Calculate();
+    }
+
+    [CascadingParameter] public NumberDisplay Display { get; set; } = null!;
+
+    private string Rate(double? rate)
+    {
+        if (rate == null) return "—";
+        var formatted = Display.Format(rate.Value);
+        return rate > 0 && formatted == "0" ? rate.Value.ToString("0.###E+0") : formatted;
+    }
+
+    private void Calculate() => result = new FishCards(fishing, Settings);
+    private void Collapse() => showAll = false;
+
+    private void ChangeView(string tab)
+    {
+        view = tab;
+        Collapse();
+    }
+
+    private void ClearFilters()
+    {
+        dock = -1;
+        query = tierFilter = "";
+        Collapse();
+    }
+
+    private void ResetSettings()
+    {
+        Store.Cards = new();
+        Calculate();
+    }
+}

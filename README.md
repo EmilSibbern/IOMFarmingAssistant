@@ -19,6 +19,14 @@ Open [Legendary Fishing](http://localhost:5080/legendary-fishing) from Overview 
 
 Choose **Edit legendary progress** to set the catch and tribute stage and card tier for each dock. Save changes before returning. Imports stay read-only until copied to manual. Both fishing pages read the same fields, so no profile migration is needed. See [legendary progress](CALCULATIONS.md#legendary-fishing).
 
+## Fish Farming Cards
+
+Open [Fish Farming Cards](http://localhost:5080/fish-farming-cards) to compare 44 regular and 11 legendary cards. Filter by dock, current tier or name. Card rankings use average time, Dock comparison selects the fastest matching drop in each dock, and Sushi costs ranks by expected consumption. Expand the table to see every lock reason. Overview shows the fastest eligible drop across all docks.
+
+Automatic mode compares docks independently using your full setup. Switch it off to place the fisherman and divide drones across unlocked docks. Advanced settings cover Lootbugs, daily playtime, Angler Suit, fuel, game speed and Sushi ticks. These simulation choices reset on reload, switching profiles or replacing an import. Shared progress persists through **My stats → Fishing cards** or EXPORTSTATS. Edit tick speed and other bonuses under the fishing categories.
+
+See [card calculations and assumptions](CALCULATIONS.md#fish-farming-cards).
+
 ## Display settings
 
 Open the sliders button in the header to change number notation and choose 0–3 decimal places. The preview and calculated values update immediately. Hover over a result to see the underlying value. For example, the starter Tin rate of 23,040 per hour displays as follows with two decimal places.

@@ -15,6 +15,7 @@ public class PlayerStore(IJSRuntime js)
     public double? GoldChance => Data.UseImport ? GoldPercent / 100 : null;
     public int VeinId { get; set; } = 1;
     public bool IncludeVeinWorldFour { get; set; }
+    public CardSettings Cards { get; set; } = new();
     public int FishingDock { get; set; }
     public int OreId { get; set; } = 1;
     public bool IncludeWorldFour { get; set; }
@@ -43,7 +44,10 @@ public class PlayerStore(IJSRuntime js)
     public async Task Save(PlayerSettings data)
     {
         if (!ReferenceEquals(Data.Imported, data.Imported) || Data.UseImport != data.UseImport)
+        {
             MorphPercent = GoldPercent = 0;
+            Cards = new();
+        }
         Data = data;
         HasProfile = true;
         if (!_protect)
@@ -70,6 +74,7 @@ public class PlayerStore(IJSRuntime js)
             Data = new();
             HasProfile = false;
             MorphPercent = GoldPercent = 0;
+            Cards = new();
             FishingDock = 0;
             VeinId = 1;
             IncludeVeinWorldFour = false;

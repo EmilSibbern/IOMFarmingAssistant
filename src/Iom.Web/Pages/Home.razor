@@ -61,6 +61,19 @@
     <p>@fishing.Legendary.Gilded cards gilded · <DisplayValue Value="fishing.Legendary.Remaining" /> gems remaining</p>
     <a href="legendary-fishing">Explore legendary fish →</a>
 </article>
+<article class="fish-summary card-summary">
+    <div class="eyebrow">Fish Farming Cards</div>
+    @if (cards.Best is { } card)
+    {
+        <h2>@card.Name · @card.Target</h2>
+        <p>@Fishing.Names[card.Dock] · @card.Duration on average · <CardChance Chance="card.Hourly" /> per hour</p>
+    }
+    else
+    {
+        <p>@(cards.Error ?? "No available drops. Check gilds, unlocks and dock assignments.")</p>
+    }
+    <a href="fish-farming-cards">Compare fish cards →</a>
+</article>
 <Assumptions Ore="true" Veins="true" />
 <div class="section"><h2>Current setup</h2><a href="stats">All stats →</a></div>
 <div class="metrics">
@@ -75,6 +88,7 @@
 </div>
 
 @code {
+    private FishCards cards = null!;
     private Fishing fishing = null!;
     private FarmingProfile profile = null!;
     private FarmingOverview overview = null!;
@@ -85,6 +99,7 @@
     protected override void OnInitialized()
     {
         fishing = new Fishing(Store.Data.Active, Store.FishingDock);
+        cards = new FishCards(fishing, Store.Cards);
         profile = new FarmingProfile(Store.Data);
         calculator = new VeinCalculator(profile);
         overview = new FarmingOverview(profile);

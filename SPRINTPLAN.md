@@ -22,6 +22,7 @@ Follow tasks in order. Story milestones indicate final acceptance. No estimates 
 - [US15 · Choose how farming numbers are displayed](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/43)
 - [US16 · Choose the best fishing upgrade](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/47)
 - [US17 · Track legendary fishing progression](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/52)
+- [US18 · Find the most efficient fish cards to farm](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/58)
 
 ## [Sprint 1 — Foundation and spreadsheet analysis](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/1)
 
@@ -118,3 +119,17 @@ Compare both tribute tiers and cards across 11 docks. Verify shared manual and i
 - [S8.3 · Build the Legendary Fishing category and filters](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/55) · Story #52 · Dependencies #54
 - [S8.4 · Add progress summaries and remaining gem calculations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/56) · Story #52 · Dependencies #55
 - [S8.5 · Verify spreadsheet accuracy, responsiveness and documentation](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/57) · Story #52 · Dependencies #56
+
+## [Sprint 9 — Fish Farming Cards](https://github.com/EmilSibbern/IOMFarmingAssistant/milestone/9)
+
+Compare 55 cards by time and Sushi, verify allocations and shared progress against the workbook, and pass mobile, desktop, Docker and regression checks.
+
+**Acceptance passed.** All 119 Release tests passed including 44 regular yields, Lake probabilities and Sushi, tier gates and manual allocations. Chrome at 320, 390, 1024 and 1440 pixels passed direct navigation, filters, profile reload, import and cross-page progress checks. Compose validation, image build and container health passed. See [calculation assumptions](CALCULATIONS.md#fish-farming-cards).
+
+- [S9.1 · Extract fish data and spreadsheet formulas](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/59) · Story #58 · Dependencies #57
+- [S9.2 · Implement farming rates and card probabilities](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/60) · Story #58 · Dependencies #59
+- [S9.3 · Implement drone allocation and advanced bonuses](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/61) · Story #58 · Dependencies #60
+- [S9.4 · Implement Sushi costs and card progression](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/62) · Story #58 · Dependencies #61
+- [S9.5 · Build the calculator, rankings and filters](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/63) · Story #58 · Dependencies #62
+- [S9.6 · Integrate shared profiles and Overview recommendations](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/64) · Story #58 · Dependencies #63
+- [S9.7 · Verify spreadsheet accuracy, responsiveness and documentation](https://github.com/EmilSibbern/IOMFarmingAssistant/issues/65) · Story #58 · Dependencies #64

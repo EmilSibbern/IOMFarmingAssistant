@@ -136,3 +136,13 @@ The [Legendary Fishing worksheet](https://docs.google.com/spreadsheets/d/18_K3Kl
 - Each dock has four goals, one catch, two tributes and one legendary gild. The catch and tribute stage comes from fishing_legendary_tribute_levels_array. A card level of 2 or higher in fishing_legendary_card_levels_array counts as gilded. Missing entries count as zero. Card and catch progress are independent.
 - Remaining gems sum unpaid tributes and legendary gilds, starting at 14,891,000. Optimal Fishing includes another 280,500 in regular gilds. Costs show full requirements without subtracting inventory.
 - The sheet lists base, gilded and polychrome bonuses. Infernal ownership is tracked without extrapolating an additional bonus. Sheet suffix q is displayed as Qa in Gaming notation.
+
+## Fish Farming Cards
+
+The [Fish Farming Cards worksheet](https://docs.google.com/spreadsheets/d/18_K3KlY_ewqjb26oirX8qVdWVPhGBC-qVrUdKQ1KedE/edit) supplies D3:BF22 and B25:B56. Names follow [public game data](https://github.com/andreivoinea/aiom/blob/HEAD/packages/data/src/fishing/fishing.ts) in export order. Missing levels count as zero. Each owned tier includes the lower tiers.
+
+- Each dock gets a separate full-power comparison in automatic mode. Manual assignments share one fisherman and the profile’s drone capacity. Tick frequency combines the clock, active Lootbug and Angler contributions before applying double, triple and 5× bonuses. The 19-minute Angler cooldown loses 40 seconds per suit level, so the simulator rejects levels above 28.
+- Regular yield uses the same power cap, card and shiny multipliers as Optimal Fishing. Divide yield per success by 1,500 × 1.1^fishIndex for Base or ten times that for Polychrome. Tier 2 raises both thresholds 100-fold. Infernal uses 100 billion or 200 billion. Base requires gilding and Infernal drops require Volcano Tribute II.
+- Legendary cards require four Polychrome or higher cards. Round the fourth fish power ratio to two decimals, take the integer part and divide by 150,000. Apply the Angler fuel bonus and divide by three for Infernal. The worksheet has no legendary fish/hour yield.
+- For probability p per success and n successes per hour, hourly chance is 1 − (1 − p)^n and expected hours are 1/(pn). Sushi uses 100 divided by the drop probability for 100 Sushi. Chances cap at 100%. Very small probabilities retain precision even where the sheet displays zero.
+- Starter Guppy yields 1.2 fish/hour, 0.079971% hourly chance, 1,250 average hours and about 884.31 Sushi. FishCardTests checks all 44 row-14 rates with both boats unlocked and no other bonuses.
